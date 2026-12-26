@@ -1,0 +1,841 @@
+<!doctype html><html lang=ru><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://ksisgbbcednsnrksuqbp.supabase.co; worker-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob: data:; form-action 'none'; base-uri 'none'"><title>2027 · Мой планер</title>
+<style>
+*{box-sizing:border-box}
+body{--b:#802342;--p:#f6e1e6;--l:#efdee1;--w:74px;margin:0;background:#fcf6f5;color:#412d35;font:14px/1.48 -apple-system,BlinkMacSystemFont,Arial,sans-serif;accent-color:var(--b);overflow-wrap:anywhere}
+
+body.open{--w:212px}
+aside{position:fixed;inset:0 auto 0 0;width:var(--w);background:#fffaf9;border-right:1px solid var(--l);padding:14px 12px;overflow:auto;z-index:3}
+main{margin-left:var(--w);padding:0 3.3vw 60px}
+article{max-width:1500px;margin:auto}
+header,.row,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{min-height:68px}
+header strong,.logo{font:24px Georgia;color:var(--b)}
+.logo{font-size:21px;text-align:center;padding:4px 0 16px}
+aside button{display:flex;align-items:center;width:100%;height:clamp(34px,5.65vh,53px);padding:0 14px;gap:13px;margin-bottom:2px;background:none;border-radius:15px;white-space:nowrap}
+body:not(.open) aside span{display:none}
+aside button:nth-child(12){border-bottom:1px solid var(--l);margin-bottom:6px}
+
+button,input,select,textarea{font:inherit;color:inherit;border:0;background:#faedef;border-radius:12px;padding:10px 14px;max-width:100%;min-width:0}
+button{cursor:pointer;transition:background .16s}
+button:hover{background:#efd3db}
+button.on,button.primary{background:var(--b);color:white}
+button.primary:hover{background:#692139}
+button.flat{background:transparent;padding:5px;color:var(--b)}
+button.flat:hover{background:#edd4dc88}
+svg{vertical-align:middle;max-width:100%}
+button svg{flex-shrink:0}
+input,select,textarea{background:#fffdfc;border:1px solid var(--l)}
+textarea{resize:vertical;width:100%;min-height:90px}
+input[type=color]{padding:3px;height:41px}
+input[type=checkbox]{width:17px;height:17px;vertical-align:middle}
+label{display:block;margin:12px 0 4px;font-size:13px}
+label>:is(input:not([type=checkbox]),select){display:block;width:100%;margin-top:4px}
+
+h1,h2,h3{font:normal 38px/1.15 Georgia,serif;letter-spacing:-.035em;margin:0 0 18px}
+h2{font-size:25px;margin-bottom:12px}
+h3{font-size:20px;margin:6px 0}
+.row>h2,.row>h1{margin:0 auto 0 0}
+small,.muted{color:#896e78;font-size:13px}
+.grow{flex:1;min-width:0}
+.grid,.two,.seven,.four{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));margin:16px 0}
+.two{grid-template-columns:1.1fr 1fr}
+.seven{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.four{grid-template-columns:repeat(4,1fr)}
+.card,.hero,dialog{background:#fffdfb;border:1px solid var(--l);box-shadow:0 4px 15px #70284004;border-radius:21px;padding:22px;min-width:0}
+.card+.card:not(.grid>*,.two>*,.four>*){margin-top:15px}
+.hero{position:relative;overflow:hidden;padding:32px 4%;height:clamp(265px,33vh,365px);background:#fae3df;display:flex;flex-direction:column;align-items:start;isolation:isolate}
+.hero>svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.hero h1{font-size:clamp(31px,4vw,68px);margin:8px 0;color:#58233b;max-width:100%;overflow:auto}
+.caps{font-size:11px;text-transform:uppercase;letter-spacing:.15em;font-weight:600}
+.quick{margin:auto auto 0;background:#fffdf9f7;border-radius:40px;padding:6px 8px 6px 16px;box-shadow:0 5px 18px #68234020;width:min(780px,100%);flex-wrap:nowrap}
+.quick input{background:none;border:none;min-width:40px}
+.quick button{border-radius:30px}
+.week{background:linear-gradient(130deg,#711938,#992f51);color:#fff6f3}
+.week button{background:none;color:inherit;padding:9px 0}
+.week button:hover,.week button.sel{background:#f8e4e6;color:#732441}
+.week small{color:#f1c7d4}
+.week .seven{margin-bottom:8px}
+.week b{font:22px Georgia;display:block;margin:6px}
+.line{border-top:1px solid #99717b25;padding:10px 0}
+.week .line{border-color:#ffffff30}
+.empty{text-align:center;color:#946f7b;padding:25px 6px}
+.bar{height:7px;background:#98717a20;border-radius:8px;margin:10px 0;overflow:hidden}
+.bar i{background:#b55a78;display:block;height:100%;border-radius:8px}
+.seven button{padding:7px 2px;background:#faf3f3}
+.seven button:hover,.seven .sel{box-shadow:inset 0 0 0 2px #bc8396}
+.seven .now{background:var(--b);color:white}
+.week .seven button:not(.sel):not(:hover){background:none}
+.week .seven button:hover{transition:none;background:#fbe6e5;color:#792043}
+.week .seven button:not(.sel):not(:hover){color:white}
+.cell{min-height:104px;display:flex;flex-direction:column;gap:3px}
+.chip{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;padding:4px;color:#392932;border-radius:6px;width:100%}
+.scroll{overflow:auto}
+table{border-collapse:collapse;width:100%;white-space:nowrap}
+td,th{text-align:center;padding:7px 2px;border-bottom:1px solid var(--l)}
+td:first-child,th:first-child{position:sticky;left:0;background:#fffdfb;text-align:left}
+td button.dot{width:17px;height:17px;padding:0;border-radius:50%;border:1px solid var(--c);background:white}
+td button.dot.on{background:var(--c)}
+.dot:hover{outline:2px solid var(--p)}
+
+dialog{width:min(510px,95%);max-height:92vh;color:inherit;padding:26px;box-shadow:0 16px 80px #56182b30}
+dialog::backdrop{background:#44212e38;backdrop-filter:blur(2px)}
+footer{position:sticky;bottom:-26px;padding:14px 0;background:#fffdfb;margin-top:14px}
+#toast{position:fixed;bottom:20px;right:20px;background:#512437;color:white;border-radius:15px;padding:13px 19px;z-index:6}
+#toast:empty,#warn:empty{display:none}
+#warn,.error{background:#ffe1d5;color:#882d30;padding:10px;border-radius:10px}
+.error:empty{display:none}
+img{max-width:100%;border-radius:12px;cursor:zoom-in}
+.photo{width:100%;height:215px;object-fit:cover}
+.paper{font:18px/1.9 Georgia;white-space:pre-wrap;background:repeating-linear-gradient(transparent 0 33px,#eadcdf 33px 34.2px)}
+.shelf{height:225px;display:flex;align-items:end;padding:0 4%;gap:3px;border-bottom:15px solid #c99679;background:linear-gradient(#fff7ed,#ecd6c362);box-shadow:0 9px 9px #68352b24,inset 0 -5px 8px #783b2120;margin-bottom:10px}
+.book{writing-mode:vertical-rl;transform:rotate(180deg);border-radius:4px;padding:14px 4px;box-shadow:inset 3px 0 6px #0002,inset -4px 0 6px #fff7,2px 0 3px #0002;font-family:Georgia;border-block:1px solid #0001;overflow:hidden}
+.book:hover{translate:0 -5px}
+.book span{display:block;border-inline:4px double #84552680;padding-inline:6px;height:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.heat{display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;gap:3px}
+.heat i{aspect-ratio:1;border-radius:3px}
+.chart{width:100%;height:165px}
+.metric{font:26px Georgia;margin:8px 0}
+.tools{margin:16px 0}
+.ring{position:relative;width:min(300px,100%);margin:auto}
+.ring b{position:absolute;inset:40% 19%;display:grid;place-items:center;text-align:center;pointer-events:none;font:21px Georgia}
+.ring circle:hover{opacity:.75}
+
+@media(max-width:960px){.four,.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.quick .extra{display:none}
+.card{padding:15px}
+}
+
+@media(max-width:740px){.two,.four{grid-template-columns:100%}
+body{--w:53px}
+aside{padding:8px 3px}
+.logo{font-size:17px}
+.open main{margin-left:53px}
+header{padding:10px 0}
+.hero{height:290px}
+.quick{gap:2px;padding-left:4px}
+.quick button{padding:8px}
+.week b{font-size:16px;margin:5px 0}
+.seven{gap:2px}
+.cell{min-height:65px}
+.card{padding:12px}
+h1{font-size:30px}
+h2{font-size:21px}
+.chip{font-size:10px}
+.row>input.grow{flex-basis:130px}
+}
+
+body.locked>aside,body.locked>main{display:none}
+.locked{min-height:100vh;display:grid;place-items:center;padding:16px;background:#fbefef}
+#signin{width:min(420px,100%);padding:32px}
+#signin button{width:100%;margin-top:15px}
+#signin h1{color:var(--b);font-size:54px}
+@media(max-width:740px){input,select,textarea{font-size:16px}header{gap:4px}#status{font-size:11px}.quick input.grow{flex-basis:0}.hero{padding:18px 10px}.hero h1{font-size:30px}.quick button.flat{font-size:12px}.quick button.flat svg{display:none}aside{height:100dvh}dialog{max-height:88dvh}.week .seven div b{margin:5px 0}}
+</style><body class=locked><form class=card id=signin><div class=caps>Мой планер</div><h1>2027</h1><label>Имя<input name=login autocomplete=username required></label><label>Пароль<input name=pass type=password autocomplete=current-password required></label><label><input type=checkbox name=keep> Запомнить меня</label><div role=alert id=authError class=error></div><button class=primary>Войти</button></form>
+<aside></aside><main><article><header></header><div id=warn role=alert></div><div id=view></div></article></main><dialog id=modal></dialog><div role=status id=toast></div>
+<script>
+'use strict';
+const $ = s => document.querySelector(s), V = $('#view'), M = $('dialog'), E = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'), seq = (n, f) => Array.from({ length: n }, (_, i) => f(i)), join = (a, f) => a.map(f).join(''), sum = (a, f = x => x) => a.reduce((s, x) => s + f(x), 0), avg = (a, f) => a.length ? +(sum(a, f) / a.length).toFixed(2) : '—', pct = (a, b) => b ? Math.round(100 * a / b) : 0, uid = () => Array.from(crypto.getRandomValues(new Uint32Array(3))).join(''), rub = n => (n / 100).toLocaleString('ru-RU', { maximumFractionDigits: 2 }) + ' ₽';
+const days = seq(365, i => i), date = d => new Date(2027, 0, 1 + d, 12), iso = d => '2027-' + pad(month(d) + 1) + '-' + pad(date(d).getDate()), pad = n => String(n).padStart(2, '0'), fmt = d => iso(d).split('-').reverse().join('.'), month = d => date(d).getMonth(), dow = d => (d + 4) % 7, months = 'Январь Февраль Март Апрель Май Июнь Июль Август Сентябрь Октябрь Ноябрь Декабрь'.split(' '), wd = 'Пн Вт Ср Чт Пт Сб Вс'.split(' '), real = () => { let t = new Date; return (Date.UTC(t.getFullYear(), t.getMonth(), t.getDate()) - Date.UTC(2027, 0, 1)) / 86400000; }, clamp = d => Math.max(0, Math.min(364, d)), today = () => clamp(real()), week = d => days.filter(i => i >= d - dow(d) && i < d - dow(d) + 7), mo = m => days.filter(i => month(i) == m);
+const palette = ['#bf637d', '#8fae90', '#9b85bf', '#e8aa7e', '#7ba4bb', '#d5af56', '#896773', '#be889f', '#80baba', '#ae9769', '#dd877f', '#8491be'];
+const cats = s => s.split('|').map((name, i) => ({ id: uid(), name, color: palette[i % 12] })), fresh = () => ({ version: 1, name: '', start: false, items: [], task: cats('Личное|Работа|Дом|Здоровье|Покупки|Другое'), money: cats('Продукты|Кафе и рестораны|Транспорт|Одежда|Красота|Здоровье|Дом|Развлечения|Подписки|Путешествия|Подарки|Другое|Зарплата|Прочие доходы'), target: 12, draft: null, last: 0 });
+let D = fresh(), photos = new Map, urls = new Map, db, dirty = false, queue = Promise.resolve(), revision = 0, busy = 0, clock, space = '', undo = null;
+
+// Хранилище и проверка версии при одновременной работе в нескольких окнах
+const storage = {
+    io(mode, fn) { return new Promise((ok, no) => { let t = db.transaction(['data', 'photos'], mode), a = t.objectStore('data'), p = t.objectStore('photos'), out = fn(a, p); t.oncomplete = () => ok(out?.result); t.onabort = () => no(t.error); }); },
+    async open() { db = await new Promise((ok, no) => { let r = indexedDB.open('OnlinePlanner2027-'+session.user+'', 1); r.onupgradeneeded = () => { for (let s of ['data', 'photos'])
+        if (!r.result.objectStoreNames.contains(s))
+            r.result.createObjectStore(s); }; r.onsuccess = () => ok(r.result); r.onerror = r.onblocked = () => no(r.error); }); let key = uid(); await this.io('readwrite', a => a.put(key, 'probe')); if (await this.io('readonly', a => a.get('probe')) !== key)
+        throw Error(); let state = await this.io('readonly', a => a.get('state')); if (state) {
+        if (state.version !== 1)
+            throw Error();
+        let map = new Map;
+        await this.io('readonly', (a, p) => { p.openCursor().onsuccess = e => { let c = e.target.result; if (c) {
+            map.set(c.key, c.value);
+            c.continue();
+        } }; });
+        D = migrate(state);
+        photos = map;
+        revision = state.rev || 0;
+    } },
+    async write(state, map) { if (!db)
+        throw Error(); let conflict = false; try {
+        await this.io('readwrite', (a, p) => { a.get('state').onsuccess = e => { if ((e.target.result?.rev || 0) !== revision) {
+            conflict = true;
+            a.transaction.abort();
+            return;
+        } a.put({ ...state, rev: revision + 1 }, 'state'); p.getAllKeys().onsuccess = e => { let keys = new Set(e.target.result); for (let k of keys)
+            if (!map.has(k))
+                p.delete(k); for (let [k, v] of map)
+            if (!keys.has(k))
+                p.put(v, k); }; }; });
+        revision++;
+    }
+    catch (e) {
+        if (conflict)
+            db = null;
+        throw e;
+    } }
+};
+function showStatus() { let el = $('#status'); if (el)
+    el.textContent = dirty ? 'Не сохранено' : busy ? 'Сохранение…' : 'Локально · сохранено'; $('#warn').textContent = dirty ? 'Изменения остались в памяти. Возможно, файл открыт в другом окне или хранилище недоступно. Скачайте копию в настройках до закрытия.' : ''; }
+function save() { D.changed=Date.now();D.snapshot=uid();D.copyId??=uid();cloudChanged();let state=stamp(structuredClone(D)), map = new Map(photos); busy++; showStatus(); queue = queue.then(() => storage.write(state, map)).then(() => dirty = false, () => dirty = true).finally(() => { busy--; showStatus(); }); return queue; }
+window.onbeforeunload = e => { if (dirty || busy || (folderReady && folderPending)) {
+    e.preventDefault();
+    e.returnValue = '';
+} };
+function toast(s) { clearTimeout(clock); $('#toast').textContent = s; clock = setTimeout(() => $('#toast').textContent = '', 3600); }
+let actions = [];
+function B(label, fn, cls = '', hint = '', attrs = '') { let id = actions.push(fn) - 1; return '<button type=button class="' + cls + '" title="' + E(hint) + '" data-a="' + id + '" ' + attrs + '>' + label + '</button>'; }
+document.addEventListener('click', e => { let b = e.target.closest('[data-a]'); if (b)
+    actions[b.dataset.a]?.(e, b); });
+function popup(title, html) { M.innerHTML = '<div class=row><h2>' + title + '</h2>' + B('×', closeModal, 'flat', 'Закрыть') + '</div>' + html; if (!M.open)
+    M.showModal(); }
+function closeModal() { M.close(); if (page === 9)
+    render(); }
+M.addEventListener('cancel', () => { if (page === 9)
+    render(); });
+function ask(title, body, yes, ok = 'Продолжить') { popup(title, '<p>' + body + '</p><footer>' + B('Отмена', closeModal) + B(ok, () => { M.close(); yes(); }, 'primary') + '</footer>'); }
+function commit(msg = 'Изменения внесены') { M.close(); save().then(() => { if (!dirty)
+    toast(msg); }); render(); }
+const titles = 'Главная|Календарь|Задачи|Привычки|Здоровье|Финансы|Накопления|Доска желаний|Цели|Дневник|Книги и фильмы|Мой сад|Статистика|Настройки'.split('|'), paths = ['M3 10L12 3L21 10V21H15V14H9V21H3Z', 'M3 6H21V21H3ZM3 10H21M8 3V8M16 3V8', 'M9 5H21M9 12H21M9 19H21M2 5L4 7L7 3M2 12L4 14L7 10M2 19L4 21L7 17', 'M12 2A10 10 0 1 0 22 12M7 11L12 16L22 4', 'M12 21Q-2 11 4 5Q8 1 12 6Q16 1 20 5Q26 11 12 21ZM5 12H9L11 9L14 15L16 12H19', 'M20 8H5Q1 7 4 4L17 2V7M3 6V21H20V16H14V11H22V16H20', 'M4 11A8 7 0 0 1 17 7L21 5V11H23V16H19L17 21H14V19H9V21H6L4 15V11Q0 11 2 8M16 11H17M9 8H12', 'M2 4H22V20H2ZM3 18L9 11L14 16L17 13L21 18M16 7A2 2 0 1 0 16.1 7', 'M12 2A10 10 0 1 0 12.1 2M12 7A5 5 0 1 0 12.1 7M12 12L21 3', 'M5 3H20V21H5ZM3 7H7M3 12H7M3 17H7M10 8H16', 'M12 6Q7 3 2 5V19Q8 17 12 21Q16 17 22 19V5Q16 3 12 6V21', 'M12 22V13Q12 3 22 3Q22 14 12 13Q10 5 2 7Q2 16 12 16', 'M4 21V12H8V21ZM11 21V4H15V21ZM18 21V9H22V21Z', 'M3 6H21M3 12H21M3 18H21M8 3V9M16 9V15M10 15V21', 'M3 5H21V19H3ZM9 5V19', 'M5 12H19M12 5V19', 'M4 12H20M14 6L20 12L14 18', 'M20 12H4M10 6L4 12L10 18'];
+function icon(i, n = 19) { return '<svg width="' + n + '" height="' + n + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + paths[i] + '"/></svg>'; }
+let page = 0, day = today(), tab = 0, query = '', filter = '', sort = 0, compact = true;
+function groupKey(t){return ['goal','wish'].includes(t)?t:t==='cash'?'money':'task'}
+function migrate(s){
+    for(const t of ['goal','wish']){
+        if(s[t]!==undefined)continue;
+        s[t]=cats(t==='goal'?'Личное|Саморазвитие|Карьера|Здоровье|Финансы|Отношения|Путешествия|Другое':'Путешествия|Дом|Впечатления|Покупки|Красота|Хобби|Другое');
+        for(const x of s.items.filter(x=>x.t===t)){
+            const old=s.task.find(c=>c.id===x.cat);
+            if(!old)throw Error();
+            let next=s[t].find(c=>c.name===old.name);
+            if(!next){next={...old,id:uid()};s[t].push(next)}
+            x.cat=next.id;
+        }
+    }
+    for(const x of s.items)if(x.t==='sleep'&&x.sleepMinutes===undefined){
+        if(![x.bed,x.wake].every(v=>typeof v==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(v)))throw Error();
+        x.sleepMinutes=sleep(x);
+    }
+    return s;
+}
+const all = t => D.items.filter(x => x.t == t), get = id => D.items.find(x => x.id === id), cat = x => D[groupKey(x.t)].find(c => c.id === x.cat), range = () => mo(month(day)), within = (t, ds = range()) => all(t).filter(x => ds.includes(x.d)), one = (t, d = day) => all(t).find(x => x.d === d), row = s => '<div class=row>' + s + '</div>', card = (s, c = '') => '<section class="card ' + c + '">' + s + '</section>', grid = (s, c = 'grid') => '<div class="' + c + '">' + s + '</div>', bar = p => '<div class=bar><i style="width:' + Math.min(100, p) + '%"></i></div>', metric = (k, v) => card('<small>' + k + '</small><div class=metric>' + v + '</div>'), empty = t => '<div class=empty>Пока нет записей<br>' + (t ? B('Добавить запись', () => edit(t), 'flat') : '') + '</div>', tabs = s => row(join(s.split('|'), (x, i) => B(x, () => { tab = i; filter = query = ''; render(); }, tab == i ? 'on' : ''))), plus = (t, label = 'Добавить') => B(icon(15) + ' ' + label, () => edit(t), 'primary');
+function go(p, d = day, k = 0) { if (innerWidth <= 740)
+    compact = true; page = p; day = d; tab = k; filter = query = ''; render(); window.scrollTo(0, 0); }
+function choose(d) { day = clamp(d); render(); }
+function picker(mode = 2) { let a = week(day), m = month(day), move = i => choose(mode == 2 ? mo(m + i)[0] ?? (i > 0 ? 364 : 0) : day + i * (mode ? 7 : 1)); return row((mode == 3 ? '' : B(icon(17), () => move(-1), '', 'Назад') + (mode == 2 ? '<select aria-label="Месяц" onchange="choose(mo(+this.value)[0])">' + opts(months, m) + '</select>' : mode == 1 ? fmt(a[0]) + ' — ' + fmt(a.at(-1)) : dateInput(day, 'onchange="if(this.value)choose(days.find(d=>iso(d)==this.value))"')) + B(icon(16), () => move(1), '', 'Вперёд')) + B(real() < 0 ? 'Начало года' : real() > 364 ? 'Конец года' : 'Сегодня', () => choose(today()), 'flat')); }
+function render() { actions = []; document.body.classList.toggle('open', !compact); $('aside').innerHTML = '<div class=logo>2027</div>' + join(titles, (t, i) => B(icon(i) + '<span>' + t + '</span>', () => go(i, i === 0 ? today() : day, i === 1 ? 2 : 0), i == page ? 'on' : '', t)); $('header').innerHTML = B(icon(14), () => { compact = !compact; render(); }, 'flat', 'Панель разделов') + '<strong class=grow>' + (page ? titles[page] : 'Мой планер') + '</strong>'+B(E(cloudLabel),()=>syncCloud(),'flat','Синхронизировать','id=cloud')+B('Выйти',logout,'flat')+'<small id=folderBadge></small><small id=status></small>' + (Date.now() - D.last > 604800000 ? B('Создать копию', backup, 'flat') : '') + B(icon(13), () => go(13), 'flat', 'Настройки'); V.innerHTML = [home, calendar, tasks, habits, health, finance, savings, wishes, goals, journal, library, garden, stats, settings][page](); if (undo)
+    V.insertAdjacentHTML("afterbegin", B("Отменить удаление", () => { [D.items, photos] = undo; undo = null; commit(); })); showStatus();folderInfo(folderMessage); }
+</script>
+<script>
+
+// Поля форм и справочники
+const schemas = {
+    task: 'Задача|title d time priority cat note steps done',
+    event: 'Событие|title d full time end repeat cat color note',
+    habit: 'Привычка|title d color symbol weekdays',
+    mood: 'Настроение|d mood note', sleep: 'Сон|d sleepMinutes quality note', work: 'Тренировка|title kind d duration note',
+    cash: 'Операция|flow amount cat d note', saving: 'Накопление|title amount initial d photo note done', move: 'Изменение накоплений|flow amount d note',
+    wish: 'Желание|photo title note cat d done', goal: 'Цель|title period d cat note steps progress done',
+    entry: 'Запись в дневнике|d title text photo', book: 'Книга|title author state d pages rating note', film: 'Фильм или сериал|title type year state d rating note photo'
+};
+const labels = { title: 'Название', d: 'Дата', time: 'Начало', end: 'Окончание', full: 'Весь день', repeat: 'Повторение', priority: 'Приоритет', cat: 'Категория', color: 'Цвет', note: 'Комментарий', steps: 'Этапы', done: 'Выполнено', symbol: 'Значок', weekdays: 'Дни выполнения', mood: 'Настроение', bed: 'Отход ко сну', wake: 'Пробуждение', quality: 'Качество сна', kind: 'Вид активности', duration: 'Минуты', flow: 'Тип операции', amount: 'Сумма, ₽', initial: 'Уже накоплено, ₽', photo: 'Фотографии', period: 'Период', progress: 'Прогресс без этапов, %', text: 'Текст', author: 'Автор', state: 'Статус', pages: 'Страниц', rating: 'Оценка', type: 'Тип', year: 'Год выпуска' }, moods = ['Очень плохое', 'Плохое', 'Нейтральное', 'Хорошее', 'Отличное'], symbols = [11, 4, 10, 8, 3], choices = t => ({ repeat: ['Не повторять', 'Каждый день', 'Каждую неделю', 'Каждый месяц', 'Каждый год'], priority: ['Обычный', 'Высокий', 'Низкий'], symbol: ['Росток', 'Сердце', 'Книга', 'Цель', 'Галочка'], quality: ['1', '2', '3', '4', '5'], mood: moods, flow: t == 'move' ? ['Пополнение', 'Снятие'] : ['Расход', 'Доход'], period: ['На год', 'На месяц'], state: t == 'book' ? ['Хочу прочитать', 'Читаю', 'Прочитано'] : ['Хочу посмотреть', 'Смотрю', 'Просмотрено'], type: ['Фильм', 'Сериал'], rating: ['Без оценки', '1', '2', '3', '4', '5'] });
+function opts(a, v) { return join(a, (s, i) => '<option value="' + (s.id ?? i) + '" ' + (String(s.id ?? i) === String(v) ? 'selected' : '') + '>' + E(s.name ?? s) + '</option>'); }
+function dateInput(d, attrs = '') { return '<input type=date required min=2027-01-01 max=2027-12-31 value="' + iso(d) + '" ' + attrs + '>'; }
+function face(i, n = 33) { return '<svg width="' + n + '" height="' + n + '" viewBox="0 0 40 40" stroke="#644352" fill="none" stroke-width="1.7" stroke-linecap="round"><circle cx="20" cy="20" r="18" fill="' + ['#edbdc7', '#d6c9e8', '#c4ddea', '#f8dfab', '#c2dfc0'][i] + '" stroke="none"/><path d="M13 15v2M27 15v2M13 ' + (26 - i) + 'Q20 ' + (15 + i * 5) + ' 27 ' + (26 - i) + '"/></svg>'; }
+function url(id) { if (!urls.has(id) && photos.has(id))
+    urls.set(id, URL.createObjectURL(photos.get(id))); return urls.get(id) || ''; }
+function pictures(x) { return join(x.photo || [], k => B('<img class=photo src="' + url(k) + '" alt="Фотография">', () => popup('Фотография', '<img src="' + url(k) + '">'), 'flat', 'Увеличить')); }
+async function compress(file) { let img = new Image, u = URL.createObjectURL(file); try {
+    img.src = u;
+    await img.decode();
+    let c = document.createElement('canvas'), s = Math.min(1, 1500 / Math.max(img.width, img.height));
+    c.width = img.width * s;
+    c.height = img.height * s;
+    let ctx = c.getContext('2d');
+    ctx.fillStyle = 'white';
+    ctx.fillRect(0, 0, c.width, c.height);
+    ctx.drawImage(img, 0, 0, c.width, c.height);
+    let b = await new Promise(r => c.toBlob(r, 'image/jpeg', .84));
+    if (!b)
+        throw Error();
+    return b;
+}
+finally {
+    URL.revokeObjectURL(u);
+} }
+function clean() { let used = new Set([...D.items, D.draft].flatMap(x => x?.photo || [])); for (let k of photos.keys())
+    if (!used.has(k)) {
+        photos.delete(k);
+        URL.revokeObjectURL(urls.get(k));
+        urls.delete(k);
+    } }
+function remove(x) { if (x.t == 'move' && !x.flow && balance(get(x.parent)) < x.amount)
+    return popup('Недостаточно средств', 'Сначала измените связанные снятия.'); ask('Удалить запись?', E(x.title || schemas[x.t].split('|')[0]) + (x.t == 'saving' ? ' вместе с историей' : '') + (x.t == 'event' && x.repeat ? ' и все повторы' : ''), () => { undo = [D.items, new Map(photos)]; D.items = D.items.filter(y => y.id !== x.id && y.parent !== x.id); if (D.draft?.id == x.id)
+    D.draft = null; clean(); commit('Запись удалена'); }, 'Удалить'); }
+function toggle(x) { x.done = !x.done; if (x.t == 'goal') {
+    x.steps.forEach(a => a.done = x.done);
+    x.progress = x.done ? 100 : 0;
+    x.finished = x.done ? today() : null;
+} undo = null; commit(); }
+function progress(x) { return x.steps.length ? Math.floor(100 * x.steps.filter(a => a.done).length / x.steps.length) : x.progress; }
+function balance(x) { return x.initial + sum(all('move').filter(a => a.parent === x.id), a => a.amount * (a.flow ? -1 : 1)); }
+
+// Общий редактор записей
+function edit(t, old = null, d = day, extra = {}) {
+    if (!old && ['sleep', 'mood'].includes(t))
+        old = one(t, d);
+    if (t == 'entry' && !old && D.draft)
+        return writeEntry(d);
+    let x = { id: uid(), t, d, color: palette[0], weekdays: seq(7, i => i), steps: [], photo: [], marks: [], period: tab == 1 ? 1 : 0, mood: 2, quality: 3, ...old, ...extra }, [heading, fields] = schemas[t].split('|'), keys = fields.split(' '), existing = get(x.id), options = choices(t), pics = [...x.photo], pending = new Map, loading = false;
+    function field(k) {
+        let v = x[k] ?? '', s = 'name="' + k + '" ', label = ({ d: ['goal', 'wish', 'saving'].includes(t) ? 'Срок' : t == 'habit' ? 'Начало' : t == 'book' ? 'Дата чтения' : t == 'film' ? 'Дата просмотра' : 'Дата', steps: t == 'task' ? 'Подзадачи' : 'Этапы', amount: t == 'saving' ? 'Целевая сумма, ₽' : 'Сумма, ₽', note: ['book', 'film'].includes(t) ? 'Отзыв' : ['task', 'event', 'wish', 'goal', 'saving'].includes(t) ? 'Описание' : 'Комментарий' })[k] || labels[k], html = '';
+        if(k==='sleepMinutes')return '<label>Сколько часов вы спали?<input name=sleepMinutes required inputmode=decimal placeholder="Например, 7,5 или 7:30" value="'+(v?Math.floor(v/60)+':'+pad(v%60):'')+'"></label><small>Можно ввести часы, доли часа или часы и минуты.</small>';
+        if (k == 'photo')
+            return '<label>Фотографии<input id=upload type=file accept="image/*" multiple></label><div id=pre class=row></div>';
+        if (k == 'weekdays')
+            return '<label>Дни выполнения</label>' + row(join(wd, (a, i) => '<label><input type=checkbox name=w value="' + i + '" ' + (v.includes(i) ? 'checked' : '') + '>' + a + '</label>'));
+        if (k == 'steps')
+            return '<label>' + label + '</label><div id=steps></div>' + B('+ Добавить пункт', () => step(), 'flat');
+        if (k == 'text')
+            return row(B('<b>Жирный</b>', () => styleText('**')) + B('<i>Курсив</i>', () => styleText('_')) + B('Заголовок', () => styleText('##'))) + '<textarea class=paper style="height:240px" required name=text>' + E(v) + '</textarea>';
+        if (k == 'mood')
+            return row(join(moods, (a, i) => '<label title="' + a + '"><input type=radio name=mood value=' + i + ' ' + (v == i ? 'checked' : '') + '>' + face(i) + '</label>'));
+        if (k == 'd')
+            html = dateInput(v, s);
+        else if (k == 'cat' || options[k])
+            html = '<select ' + s + '>' + opts(k == 'cat' ? D[groupKey(t)] : options[k], v) + '</select>';
+        else if (k == 'note')
+            html = '<textarea ' + s + '>' + E(v) + '</textarea>';
+        else if (['done', 'full'].includes(k))
+            return '<label><input type=checkbox ' + s + (v ? 'checked' : '') + '> ' + label + '</label>';
+        else {
+            let type = ['bed', 'wake', 'time', 'end'].includes(k) ? 'time' : k == 'color' ? 'color' : 'text', required = ['title', 'bed', 'wake', 'amount', 'duration', 'kind'].includes(k);
+            if (['amount', 'initial', 'duration', 'year', 'pages', 'progress'].includes(k)) {
+                type = 'number';
+                let money = ['amount', 'initial'].includes(k);
+                if (money && v !== '')
+                    v /= 100;
+                s += 'step="' + (money ? .01 : 1) + '" min="' + (['initial', 'progress'].includes(k) ? 0 : money ? .01 : 1) + '" max="' + (k == 'progress' ? 100 : k == 'year' ? 9999 : 999999999) + '" ';
+            }
+            html = '<input ' + s + 'type=' + type + ' value="' + E(v) + '" ' + (required ? 'required' : '') + '>';
+        }
+        if(k==='cat'&&['goal','wish'].includes(t))return '<label>Категория'+html+'</label><details id=newCat><summary style="cursor:pointer;color:var(--b)">+ Новая категория</summary><label>Название<input maxlength=70 id=catName></label><label>Цвет<input type=color id=catColor value="#bf637d"></label><p>Добавить категорию в список и выбрать её для этой записи?</p>'+row(B('Да, добавить',()=>{
+            let name=$('#catName').value.trim(),a=D[t];
+            if(!name)return err('Введите название категории.');
+            let c=a.find(c=>c.name.toLowerCase()===name.toLowerCase());
+            if(!c){c={id:uid(),name,color:$('#catColor').value};a.push(c);undo=null;save()}
+            f.elements.cat.innerHTML=opts(a,c.id);$('#catName').value='';$('#newCat').open=false;err('');
+        },'primary')+B('Отмена',()=>{$('#newCat').open=false;err('')}))+'</details>';
+        return '<label>' + label + html + '</label>';
+    }
+    popup(heading, '<form>' + join(keys, field) + '<div class=error role=alert></div><footer>' + (existing ? B('Удалить', () => remove(existing), 'flat') : '') + '<span class=grow></span>' + B('Отмена', closeModal) + '<button class=primary>Сохранить</button></footer></form>');
+    let f = M.querySelector('form'), err = s => f.querySelector('.error').textContent = s;
+    function styleText(a) { let el = f.elements.text; el.setRangeText(a + (el.value.slice(el.selectionStart, el.selectionEnd) || 'текст') + a, el.selectionStart, el.selectionEnd, 'end'); el.focus(); draft(); }
+    function step(a = {}) { let el = document.createElement('div'); el.className = 'row line'; el.innerHTML = '<input type=checkbox ' + (a.done ? 'checked' : '') + '><input class=grow required value="' + E(a.title) + '">' + B('×', () => el.remove(), 'flat', 'Удалить пункт'); $('#steps').append(el); }
+    x.steps.forEach(step);
+    function preview() { $('#pre').innerHTML = join(pics, k => B('<img style="width:60px;height:52px;object-fit:cover" src="' + url(k) + '"> ×', () => { pics = pics.filter(a => a != k); preview(); draft(); }, '', 'Убрать')); }
+    if ($('#upload')) {
+        preview();
+        $('#upload').onchange = async (e) => { loading = true; err('Обработка фото…'); try {
+            for (let file of e.target.files) {
+                let b = await compress(file), k = uid();
+                pending.set(k, b);
+                urls.set(k, URL.createObjectURL(b));
+                pics.push(k);
+            }
+            err('');
+        }
+        catch {
+            err('Не удалось открыть изображение. Попробуйте JPEG или PNG.');
+        }
+        finally {
+            loading = false;
+            if (f.isConnected) {
+                preview();
+                draft();
+            }
+        } };
+    }
+    function read() { let data = new FormData(f), y = { ...x }; for (let k of keys) {
+        let v = data.get(k);
+        y[k] = k == 'd' ? days.find(i => iso(i) == v) : k == 'steps' ? [...$('#steps').children].map(el => ({ done: el.children[0].checked, title: el.children[1].value.trim() })) : k == 'photo' ? pics.slice() : k == 'weekdays' ? data.getAll('w').map(Number) : ['full', 'done'].includes(k) ? !!v : ['amount', 'initial'].includes(k) ? Math.round(+v * 100) : options[k] || ['duration', 'progress', 'year', 'pages'].includes(k) ? +v : v.trim();
+    } return y; }
+    function attach() { for (let k of pics)
+        if (pending.has(k))
+            photos.set(k, pending.get(k)); }
+    function draft() { if (t != 'entry')
+        return; undo = null; attach(); D.draft = read(); D.draft.d ??= d; clean(); save().then(() => { if (f.isConnected)
+        err(dirty ? 'Черновик только в памяти. Скачайте копию в настройках.' : ''); }); }
+    if (t == 'entry')
+        f.oninput = draft;
+    f.onsubmit = e => {
+        e.preventDefault();
+        if (loading)
+            return;
+        let y = read();
+        if (keys.includes('title') && !y.title || y.steps.some(a => !a.title) || t == 'entry' && !y.text || t == 'work' && !y.kind)
+            return err('Заполните обязательные поля.');
+        if (!y.weekdays.length)
+            return err('Выберите хотя бы один день.');
+        if (t == 'event' && !y.full && (!y.time || !y.end || y.end <= y.time))
+            return err('Укажите время начала и более позднее окончание или выберите «Весь день».');
+        if(t==='sleep'){
+            let v=y.sleepMinutes.replace(',','.');
+            let n=/^\d{1,2}:[0-5]\d$/.test(v)?Number(v.split(':')[0])*60+Number(v.split(':')[1]):/^\d{1,2}(\.\d{1,3})?$/.test(v)?Math.round(Number(v)*60):0;
+            if(!n||n>1440)return err('Укажите длительность от 1 минуты до 24 часов, например 7,5 или 7:30.');
+            y.sleepMinutes=n;
+        }
+        if (['sleep', 'mood'].includes(t) && all(t).some(a => a.d == y.d && a.id != y.id))
+            return err('На эту дату уже есть запись. Измените её.');
+        if (t == 'goal') {
+            if (y.done && !existing?.done) {
+                y.progress = 100;
+                y.steps.forEach(a => a.done = true);
+            }
+            else if (!y.done && existing?.done && progress(y) == 100) {
+                y.progress = 0;
+                y.steps.forEach(a => a.done = false);
+            }
+            y.done = progress(y) == 100;
+            y.finished = y.done ? (existing?.finished ?? today()) : null;
+        }
+        if (t == 'saving' && balance(y) < 0 || t == 'move' && balance(get(y.parent)) + (y.flow ? -1 : 1) * y.amount - (existing ? (existing.flow ? -1 : 1) * existing.amount : 0) < 0)
+            return err('Недостаточно средств.');
+        attach();
+        if (t == 'entry')
+            D.draft = null;
+        if (existing)
+            Object.assign(existing, y);
+        else
+            D.items.push(y);
+        undo = null;
+        clean();
+        commit();
+    };
+}
+function list(a, t, desc = x => '', withDate = true) { return join(a, x => '<div class="row line">' + (['task', 'goal', 'wish', 'saving'].includes(x.t) ? B(x.done ? '✓' : '○', () => toggle(x), '', 'Изменить статус') : '') + '<div class=grow>' + B((x.done ? '<s>' : '') + E(x.title || schemas[x.t].split('|')[0]) + (x.done ? '</s>' : ''), () => edit(x.t, x), 'flat') + '<div class=muted>' + (withDate ? fmt(x.d) + ' · ' : '') + (x.full ? 'Весь день' : E(x.time)) + ' ' + E(cat(x)?.name) + ' ' + desc(x) + '</div>' + (['task', 'goal'].includes(x.t) ? join(x.steps, a => B((a.done ? '✓ ' : '○ ') + E(a.title), () => { a.done = !a.done; if (x.t == 'goal') {
+    x.done = progress(x) == 100;
+    x.finished = x.done ? today() : null;
+} undo = null; commit(); }, 'flat')) : '') + '</div>' + B(icon(16), () => edit(x.t, x), 'flat', 'Открыть') + '</div>') || empty(t); }
+
+// Календарь и повторения
+function occurs(x, d) { return d == x.d || d > x.d && (x.repeat == 1 || x.repeat == 2 && (d - x.d) % 7 == 0 || x.repeat == 3 && date(d).getDate() == date(x.d).getDate()); }
+function agenda(d) { return D.items.filter(x => x.t == 'task' && x.d == d || x.t == 'event' && occurs(x, d)).sort((a, b) => (a.time || '').localeCompare(b.time || '')); }
+function mini(m, click, content = () => '', big = false) { let ds = mo(m); return grid(join(wd, w => '<small>' + w + '</small>') + '<i></i>'.repeat(dow(ds[0])) + join(ds, d => B(date(d).getDate() + content(d), () => click(d), (big ? 'cell ' : '') + (d == real() ? ' now' : '') + (d == day ? ' sel' : ''), fmt(d))), 'seven'); }
+function calendar() { let detail = d => go(1, d, 0), add = d => row(B('+ Событие', () => edit('event', null, d)) + B('+ Задача', () => edit('task', null, d))), chip = x => '<span class=chip style="background:' + (x.t == 'event' ? x.color : cat(x)?.color || palette[0]) + '40">' + (x.done ? '✓ ' : '') + (x.full ? '' : E(x.time)) + ' ' + E(x.title) + '</span>'; return tabs('День|Неделя|Месяц|Год') + grid(picker(tab) + add(day)) + (tab == 3 ? grid(join(months, (m, i) => card('<h3>' + m + '</h3>' + mini(i, detail, d => agenda(d).length ? ' •' : '')))) : tab == 2 ? card(mini(month(day), detail, d => join(agenda(d), chip), true)) : join(tab ? week(day) : [day], d => card(row('<h2>' + B(wd[dow(d)] + ' · ' + fmt(d), () => detail(d), 'flat') + '</h2>' + (tab ? add(d) : '')) + list(agenda(d), null, x => x.end && !x.full ? ' — ' + E(x.end) : '', false)))); }
+function search() { return '<input id=search placeholder="Поиск" value="' + E(query) + '" oninput="query=this.value;let n=this.selectionStart;render();let s=document.querySelector(\'#search\');s.focus();s.setSelectionRange(n,n)">'; }
+function matches(x) { return [x.title, x.author, x.text, x.note, cat(x)?.name].join(' ').toLowerCase().includes(query.toLowerCase()); }
+function quick(full = false) { return '<form class="row quick" onsubmit="quickAdd(event)"><input class=grow name=q required placeholder="Добавить задачу' + (full ? ' или событие' : '') + '…"><button class=primary title="Добавить задачу">' + icon(15) + '</button>' + (full ? B(icon(1) + ' Событие', (e, b) => edit('event', null, today(), { title: b.form.elements.q.value }), 'flat') + B(icon(9) + ' Дневник', () => writeEntry(today()), 'flat extra') + B(icon(5) + ' Расход', () => edit('cash', null, today()), 'flat extra') : '') + '</form>'; }
+function quickAdd(e) { e.preventDefault(); let title = e.target.elements.q.value.trim(); if (!title)
+    return; D.items.push({ t: 'task', id: uid(), title, d: page ? day : today(), steps: [], done: false, priority: 0, cat: D.task[0].id, time: '', note: '' }); undo = null; commit(); }
+function tasks() { let a = all('task').filter(x => matches(x) && [true, x.d == today(), week(today()).includes(x.d), x.d > real() && !x.done, x.d < real() && !x.done, x.done][tab]).sort((a, b) => sort == 1 ? [1, 0, 2][a.priority] - [1, 0, 2][b.priority] : sort == 2 ? a.title.localeCompare(b.title) : a.d - b.d || a.time.localeCompare(b.time)); return tabs('Все задачи|Сегодня|На неделю|Предстоящие|Просроченные|Выполненные') + grid(row(search() + '<select onchange="sort=+this.value;render()">' + opts(['По дате', 'По приоритету', 'По названию'], sort) + '</select>') + row(plus('task') + B('Категории', () => categories('task')))) + card(row(dateInput(day, 'onchange="if(this.value)choose(days.find(d=>iso(d)==this.value))"') + quick()) + list(a, 'task', x => ' · ' + choices().priority[x.priority])); }
+const due = (x, d) => d >= x.d && x.weekdays.includes(dow(d)), eligible = (x, ds) => ds.filter(d => due(x, d) && d <= real());
+function rate(x, ds,plan=false) { let a = plan?ds.filter(d=>due(x,d)):eligible(x, ds), n = a.filter(d => x.marks.includes(d)).length; return { n, total: a.length, p: pct(n, a.length) }; }
+function streak(x) { let n = 0, b = 0; for (let d of eligible(x, days)) {
+    if (d > real() && !x.marks.includes(d))
+        break;
+    if (x.marks.includes(d))
+        n++;
+    else if (d < real())
+        n = 0;
+    b = Math.max(b, n);
+} return n + ' / ' + b; }
+function mark(x, d) { undo = null; x.marks = x.marks.includes(d) ? x.marks.filter(i => i != d) : [...x.marks, d]; commit(); }
+function habits() { let a = all('habit'), ds = range(), summary = (x, ds) => { let r = rate(x, ds,true); return r.n + ' из ' + r.total + ' · ' + r.p + '%'; }; return grid(picker() + row(plus('habit', 'Новая привычка'))) + card('<h2>' + months[month(day)] + ' 2027</h2><div class=scroll><table><tr><th>Привычка</th>' + join(ds, d => '<th><small>' + wd[dow(d)] + '<br>' + date(d).getDate() + '</small></th>') + '</tr>' + join(a, x => '<tr><td>' + B(icon(symbols[x.symbol]) + ' ' + E(x.title), () => edit('habit', x), 'flat') + '</td>' + join(ds, d => '<td>' + (due(x, d) ? B('', () => mark(x, d), 'dot ' + (x.marks.includes(d) ? 'on' : ''), fmt(d) + ' · ' + x.title, 'style="--c:' + x.color + '"') : '·') + '</td>') + '</tr>') + '</table></div>' + (a.length ? '<p class=muted>Точка — день вне расписания. План учитывает весь период. Регулярность и серии учитывают только наступившие дни.</p>' : empty('habit'))) + grid(join(a, x => card('<h3>' + E(x.title) + '</h3>План месяца · ' + summary(x, ds) + bar(rate(x, ds,true).p) + 'План года · ' + summary(x, days) + '<p>Регулярность за месяц · '+(eligible(x,ds).length?summary(x,eligible(x,ds)):'срок ещё не наступил')+'</p>Серия сейчас / рекорд · ' + streak(x)))); }
+</script>
+<script>
+const minutes = s => +s.slice(0, 2) * 60 + +s.slice(3), sleep = x => x.sleepMinutes ?? (minutes(x.wake) - minutes(x.bed) + 1440) % 1440, hours = n => n === '—' ? n : Math.floor(Math.round(n) / 60) + ' ч ' + Math.round(n) % 60 + ' мин', meanSleep = a => hours(avg(a, sleep)), total = (a, i) => sum(a.filter(x => x.flow == i), x => x.amount);
+
+// Графики
+function chart(ds, f, format = String, line = false, labels = fmt, color = '#b95677') { let a = ds.map(f), max = Math.max(...a, 1), w = 600 / a.length, pt = (v, i) => (i + .5) * w + ',' + (140 - 125 * v / max); if (!a.some(Boolean))
+    return '<div class=empty>Добавьте первую запись для графика</div>'; return '<svg class=chart viewBox="0 0 600 164"><path stroke="#eadde0" d="M0 15H600M0 78H600M0 140H600"/>' + (line ? '<polyline stroke="' + color + '" stroke-width="2" fill="none" points="' + a.map((v, i) => v ? pt(v, i) : '').join(' ') + '"/>' : '') + join(a, (v, i) => '<g fill="' + color + '"><title>' + labels(ds[i]) + ' · ' + format(v) + '</title>' + (line ? v ? '<circle cx="' + (i + .5) * w + '" cy="' + (140 - 125 * v / max) + '" r="4"/>' : '' : '<rect rx="3" x="' + (i + .1) * w + '" y="' + (140 - 125 * v / max) + '" width="' + w * .8 + '" height="' + 125 * v / max + '"/>') + (i % Math.ceil(ds.length / 12) == 0 ? '<text font-size="12" y="159" text-anchor="middle" x="' + (i + .5) * w + '">' + labels(ds[i]).slice(0, 3).replace(/\.$/, '') + '</text>' : '') + '</g>') + '</svg><small>Максимум · ' + format(max) + '</small>'; }
+function health() {
+    let t = ['mood', 'sleep', 'work'][tab], a = within(t).sort((a, b) => b.d - a.d), pick = d => { day = d; render(); edit(t, one(t, d), d); }, plot = ds => chart(ds, d => { let x = one(t, d); return x ? tab ? sleep(x) : x.mood + 1 : 0; }, tab ? hours : String, !tab);
+    return tabs('Настроение|Сон|Тренировки') + grid(picker() + row(dateInput(day, 'onchange="if(this.value)choose(days.find(d=>iso(d)==this.value))"') + B('+ Запись', () => tab == 2 ? edit(t) : pick(day), 'primary'))) + (tab == 0 ? grid(card(mini(month(day), pick, d => one(t, d) ? '<br>' + face(one(t, d).mood, 25) : '')) + card('<h2>Настроение за месяц</h2>' + plot(range()) + join(moods, (m, i) => '<p>' + face(i, 24) + ' ' + m + ' · ' + a.filter(x => x.mood == i).length + '</p>'))) : tab == 1 ? grid(card('<h2>Неделя · ' + meanSleep(within(t, week(day))) + '</h2>' + plot(week(day))) + card('<h2>Месяц · ' + meanSleep(a) + '</h2>' + plot(range()))) : grid(metric('Тренировки за месяц', a.length) + metric('Время активности', hours(sum(a, x => x.duration))))) + card('<h2>История за месяц</h2>' + list(a, t, x => (tab == 0 ? face(x.mood, 25) + ' ' + moods[x.mood] : tab == 1 ? hours(sleep(x)) + ' · ' + (x.quality + 1) + '/5' : E(x.kind) + ' · ' + hours(x.duration)) + ' ' + E(x.note)));
+}
+function ring(values, center) { let offset = 0, n = sum(values, v => v.n); return '<div class=ring><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="47" stroke="#f4e9ea" fill="none" stroke-width="15"/>' + join(values, v => { let p = n ? 100 * v.n / n : 0, pos = offset; offset += p; return p ? '<circle transform="rotate(-90 60 60)" cx="60" cy="60" r="47" pathLength="100" fill="none" stroke="' + v.color + '" stroke-width="15" stroke-dasharray="' + p + ' 100" stroke-dashoffset="-' + pos + '"><title>' + E(v.label) + ' · ' + pct(v.n, n) + '%</title></circle>' : ''; }) + '</svg><b>' + center + '</b></div>'; }
+function finance() {
+    let a = within('cash'), inc = total(a, 1), out = total(a, 0), year = all('cash'), groups = D.money.map(c => ({ ...c, n: total(a.filter(x => x.cat == c.id), 0) })).filter(c => c.n).sort((a, b) => b.n - a.n), chooseCat = id => { filter = id; render(); $('#history').scrollIntoView(); }, monthChart = i => chart(seq(12, i => i), m => total(within('cash', mo(m)), i), rub, false, m => months[m], i ? '#759b82' : '#b95677');
+    return grid(picker() + row(plus('cash', 'Добавить операцию') + B('Категории', () => categories('money')))) + grid(metric('Доходы', rub(inc)) + metric('Расходы', rub(out)) + metric('Остаток', rub(inc - out))) + card('<h2>Расходы по категориям</h2>' + grid(ring(groups.map(c => ({ ...c, label: c.name + ' · ' + rub(c.n) })), rub(out)) + '<div>' + (join(groups, c => B('<span style="color:' + c.color + '">●</span> <span class=grow style="text-align:left">' + E(c.name) + '</span>' + rub(c.n) + ' <small>' + pct(c.n, out) + '%</small>', () => chooseCat(c.id), 'row flat', '', 'style="width:100%"')) || empty('cash')) + '</div>', 'two')) + grid(card('<h2>Расходы по дням</h2>' + chart(range(), d => total(a.filter(x => x.d == d), 0), rub)) + card('<h2>Баланс месяца</h2>Доходы · ' + rub(inc) + bar(pct(inc, Math.max(inc, out))) + 'Расходы · ' + rub(out) + bar(pct(out, Math.max(inc, out))))) + card('<div id=history class=row><h2>История операций</h2><select onchange="filter=this.value;render()"><option value="">Все категории</option>' + opts(D.money, filter) + '</select></div>' + (join(a.filter(x => !filter || x.cat == filter).sort((a, b) => b.d - a.d), x => '<div class="row line"><small>' + fmt(x.d) + '</small><div class=grow>' + E(cat(x)?.name) + ' · ' + E(x.note) + '</div>' + B((x.flow ? '+ ' : '− ') + rub(x.amount), () => edit('cash', x), 'flat', 'Изменить') + '</div>') || empty('cash'))) + grid(card('<h2>Доходы за год · ' + rub(total(year, 1)) + '</h2>' + monthChart(1)) + card('<h2>Расходы за год · ' + rub(total(year, 0)) + '</h2>' + monthChart(0)));
+}
+function savings() { return plus('saving', 'Новое накопление') + grid(join(all('saving'), x => { let n = balance(x), left = Math.max(0, x.amount - n), p = pct(n, x.amount); return card(pictures(x) + row('<h2>' + E(x.title) + '</h2>' + B(icon(16), () => edit('saving', x), 'flat', 'Изменить')) + E(x.note) + '<div class=metric>' + rub(n) + ' · ' + p + '%</div>' + bar(p) + 'Цель · ' + rub(x.amount) + ' к ' + fmt(x.d) + '<br>Осталось · ' + rub(left) + '<p>В месяц · ' + rub(Math.ceil(left / Math.max(1, month(x.d) - month(today()) + 1))) + '</p>' + row(B('+ Пополнить', () => edit('move', null, today(), { parent: x.id }), 'primary') + B('Снять', () => edit('move', null, today(), { parent: x.id, flow: 1 })) + B(x.done ? '✓ Достигнуто' : 'Отметить достижение', () => toggle(x), 'flat')) + '<details><summary>История изменений</summary>Начальная сумма · ' + rub(x.initial) + list(all('move').filter(a => a.parent == x.id), null, a => (a.flow ? '−' : '+') + rub(a.amount)) + '</details>'); }) || card(empty('saving'))); }
+let dragged;
+function reorder(id) { let a = get(dragged), b = get(id); if (!a || !b || a === b)
+    return; let i = D.items.indexOf(b); D.items.splice(D.items.indexOf(a), 1); D.items.splice(i, 0, a); dragged = null; undo = null; commit('Порядок изменён'); }
+function catTools(t){return B('Категории',()=>categories(t))+'<select aria-label="Фильтр категорий" onchange="filter=this.value;render()"><option value="">Все категории</option>'+opts(D[t],filter)+'</select>'}
+function wishes() { let a = all('wish').filter(x=>!filter||x.cat===filter).filter(x => !tab || x.done == (tab == 2)); return grid(tabs('Все|В планах|Исполнено') + row(plus('wish', 'Добавить желание')+catTools('wish'))) + grid(join(a, x => '<div draggable=true ondragstart="dragged=\'' + x.id + '\'" ondragover="event.preventDefault()" ondrop="event.preventDefault();reorder(\'' + x.id + '\')">' + card(pictures(x) + '<h2>' + E(x.title) + '</h2><small>' + E(cat(x)?.name) + ' · ' + fmt(x.d) + '</small><p>' + E(x.note) + '</p>' + row(B(x.done ? '✓ Исполнено' : 'Исполнилось', () => toggle(x), x.done ? 'on' : '') + B('Изменить', () => edit('wish', x), 'flat'))) + '</div>') || card(empty('wish'))); }
+function goals() { let a = (tab ? within('goal') : all('goal')).filter(x => x.period == tab && (!filter||x.cat===filter)); return grid(tabs('На год|На месяц') + (tab ? picker() : '') + row(plus('goal', 'Добавить цель')+catTools('goal'))) + card('Достигнуто · ' + a.filter(x => x.done).length + ' из ' + a.length + bar(a.length ? avg(a, progress) : 0)) + grid(join(a, x => card(list([x], null, x => E(x.note)) + 'Прогресс · ' + progress(x) + '%' + bar(progress(x)))) || empty('goal')); }
+function writeEntry(d = day) { if (D.draft)
+    return ask('Открыть черновик?', 'Для новой записи сначала сохраните или удалите черновик.', () => edit('entry', D.draft), 'Открыть'); edit('entry', null, d); }
+function journal() { let a = all('entry').filter(matches).sort((a, b) => (b.d == day) - (a.d == day) || b.d - a.d), m = one('mood'); return grid(picker() + row(search() + B('+ Запись', () => writeEntry(), 'primary'))) + (D.draft ? card(row('Черновик · ' + E(D.draft.title) + B('Продолжить', () => edit('entry', D.draft)) + B('Удалить черновик', () => ask('Удалить черновик?', 'Сохранённые записи останутся.', () => { D.draft = null; clean(); commit(); }), 'flat'))) : '') + grid('<div>' + card('<h2>' + fmt(day) + ' ' + (m ? face(m.mood) : '') + '</h2>' + mini(month(day), choose, d => one('entry', d) ? '<div style="color:#c55877">●</div>' : '') + B('Настроение', () => edit('mood', m), 'flat')) + '</div><div><h2>История записей</h2>' + (join(a, x => card(row('<h2>' + E(x.title) + '</h2>' + B(fmt(x.d) + ' ' + icon(16), () => { if (D.draft && D.draft.id != x.id)
+    writeEntry();
+else
+    edit('entry', D.draft || x); }, 'flat', 'Редактировать')) + '<div class=paper>' + E(x.text).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/_(.+?)_/g, '<i>$1</i>').replace(/##(.+?)##/g, '<strong style="font-size:1.35em">$1</strong>') + '</div>' + pictures(x))) || empty()) + '</div>', 'two'); }
+function library() { let t = tab ? 'film' : 'book', a = all(t).filter(x => matches(x) && (filter === '' || x.state == filter)), done = all(t).filter(x => x.state == 2), states = choices(t).state, books = a.filter(x => x.state == 2), n = Math.max(3, Math.floor((V.clientWidth - 95) / 62)); return tabs('Книжная полка|Фильмы и сериалы') + grid(picker() + row(search() + '<select onchange="filter=this.value;render()"><option value="">Все статусы</option>' + opts(states, filter) + '</select>' + plus(t, tab ? 'Добавить фильм' : 'Добавить книгу'))) + grid(metric(months[month(day)], done.filter(x => range().includes(x.d)).length) + metric(tab ? 'Просмотрено за год' : 'Прочитано за год', done.length) + metric(tab ? 'Из них сериалов' : 'Страниц', sum(done, x => tab ? x.type : x.pages)) + metric('Средняя оценка', avg(done.filter(x => x.rating), x => x.rating)), 'four') + (tab ? grid(join(a, x => card(pictures(x) + '<h2>' + E(x.title) + '</h2>' + choices(t).type[x.type] + ' · ' + (x.year || '') + ' · ' + states[x.state] + '<p>' + fmt(x.d) + ' · ' + (x.rating || '—') + '/5</p>' + E(x.note) + '<br>' + B('Изменить', () => edit(t, x), 'flat'))) || empty(t)) : card(row('Цель на год · ' + done.length + ' из ' + D.target + B('Изменить', () => simple('Цель чтения', 'Количество книг', D.target, v => D.target = +v, 'number'), 'flat')) + bar(pct(done.length, D.target)) + seq(Math.max(1, Math.ceil(books.length / n)), i => '<div class=shelf>' + join(books.slice(i * n, i * n + n), x => { let k = Number(x.id.slice(-6)); return B('<span>' + E(x.title) + '</span>', () => edit(t, x), 'book', x.title + ' · ' + x.author, 'style="background:linear-gradient(#ffffff55,#ffffff30),' + palette[k % 12] + ';height:' + (145 + k % 67) + 'px;width:' + (32 + k % 23) + 'px;font-size:' + (x.title.length > 20 ? 11 : 15) + 'px"'); }) + (books.length ? '' : '<p class=muted>Здесь появятся прочитанные книги</p>') + '</div>').join('') + list(a, t, x => E(x.author) + ' · ' + states[x.state]))); }
+</script>
+<script>
+
+// Воспроизводимые иллюстрации
+function random(seed) { return () => ((seed = seed * 16807 % 2147483647) / 2147483647); }
+const ellipse = (x, y, a, b, c) => '<ellipse cx="' + x + '" cy="' + y + '" rx="' + a + '" ry="' + b + '" fill="' + c + '"/>', path = (d, c) => '<path d="' + d + '" fill="' + c + '"/>', group = (x, y, s, body) => '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')">' + body + '</g>', repeat = (n, f) => seq(n, f).join('');
+function tree(k, stage = 4) { let r = random(k + 7), h = [0, .18, .48, .83, 1][stage], colors = stage == 4 ? ['#c66c88', '#db829e', '#efa0b5', '#fab8c6', '#ffd7d9'] : ['#59825a', '#79a064', '#91b777', '#adca7a', '#c7db90']; return ellipse(0, 0, 32 * h + 4, 8 * h + 2, '#55663444') + (stage ? group(0, 0, h, path('M-9 1 Q-2 -21 -9 -50L-32 -80L-7 -61L-4 -99L3 -62L30 -87L7 -48Q2 -20 8 0Z', '#78514c') + repeat(27, i => { let x = (r() - .5) * 83, y = -58 - i * 1.9 + r() * 11 + Math.abs(x) * .33; return ellipse(x, y, 16 + r() * 13, 15 + r() * 9, colors[Math.floor(i / 7 + r())]) + repeat(8, () => ellipse(x + r() * 33 - 17, y + r() * 22 - 16, 2 + r() * 4, 2 + r() * 3, colors[Math.min(4, Math.floor(i / 8 + r() * 2))])); })) : ellipse(0, -3, 4, 3, '#98674c')); }
+function landscape() { let r = random(481); return '<svg viewBox="0 0 1200 320" preserveAspectRatio="none"><defs><linearGradient id=sky x2="0.15" y2="1"><stop stop-color="#edc9d4"/><stop offset=".64" stop-color="#ffe7d6"/><stop offset="1" stop-color="#ffeace"/></linearGradient><linearGradient id=haze><stop stop-color="#fff0e6" stop-opacity=".84"/><stop offset=".65" stop-color="#fff7e7" stop-opacity="0"/></linearGradient></defs><rect width="1200" height="320" fill="url(#sky)"/>' + ellipse(909, 78, 57, 57, '#fff1bd33') + ellipse(909, 78, 44, 44, '#fff6ce') + repeat(14, i => group(r() * 1250, r() * 116 + 27, .3 + r(), repeat(6, j => ellipse(j * 19, -r() * 8, 33, 4 + r() * 7, '#fff5e983')))) + path('M0 130L122 81L280 160L412 110L489 140L606 83L685 135L760 117L921 180L1040 90L1200 161V260H0Z', '#ceb7c5') + path('M440 169L606 83L685 135L614 109L592 121L591 107Z', '#ffe6df') + path('M0 198L140 147L360 204L536 152L670 195L779 155L930 201L1113 131L1200 176V242H0Z', '#b2a9bf') + path('M0 145Q244 175 353 209Q623 181 765 220Q905 212 1200 140V320H0Z', '#98a79c') + path('M280 217H1080L798 258L1030 320H0Z', '#b8ced0') + repeat(95, () => ellipse(240 + r() * 740, 218 + r() * 74, r() * 45, .4 + r(), '#fff1d8aa')) + path('M0 181Q230 249 532 252L300 320H0ZM1200 196Q1078 235 825 251L560 320H1200Z', '#b4c18c') + repeat(35, i => group(i < 18 ? i * 18 : 925 + (i - 18) * 18, 224 + r() * 20, .13 + r() * .19, ellipse(0, 0, 54, 94, i % 2 ? '#839d80' : '#9ba983'))) + path('M0 228Q444 329 1200 243V320H0Z', '#97ac78') + repeat(290, () => ellipse(r() * 1200, 270 + r() * 50, r() * 3 + 1, 1 + r() * 2, ['#f9d9d1', '#c9cf92', '#fff0bc', '#698967'][Math.floor(r() * 4)])) + group(1055, 250, .72, tree(11)) + group(1150, 280, 1.57, tree(21)) + group(64, 274, .95, tree(3)) + repeat(44, () => ellipse(960 + r() * 240, 129 + r() * 154, 3, 1.6, '#ffe3e6')) + '<rect width="1200" height="240" fill="url(#haze)"/><path d="M760 71q6 -3 11 4q3 -7 11 -7 M800 55q4 -2 7 3q4 -5 9 -4 M738 89q5 -2 8 3q4 -6 9 -5" fill="none" stroke="#875871" stroke-width="1.5" stroke-linecap="round"/></svg>'; }
+
+// Очки вычисляются из записей, отдельно не хранятся
+function scores() { let a = days.map(() => 0); for (let x of D.items) {
+    if (x.t == 'habit') {
+        for (let d of x.marks)
+            if (due(x, d))
+                a[d] += 10;
+    }
+    else
+        a[x.finished ?? x.d] += x.t == 'task' && x.done ? 5 : x.t == 'work' ? 15 : x.t == 'book' && x.state == 2 ? 30 : x.t == 'goal' && x.done ? 50 : 0;
+} return a; }
+function grove(points) { let r = random(71), spots = [[310, 217], [184, 189], [440, 202], [381, 264], [222, 269], [318, 149], [129, 238], [503, 241], [260, 162], [395, 163], [275, 303], [461, 290], [164, 280], [356, 311], [544, 215], [93, 205], [219, 130], [438, 134], [351, 183], [280, 241], [419, 226], [196, 232], [328, 275], [486, 184], [255, 199]]; return '<svg viewBox="0 0 640 365" width="100%">' + ellipse(320, 241, 271, 116, '#7c969037') + ellipse(320, 228, 274, 119, '#a38b61') + ellipse(320, 218, 275, 121, '#8da964') + ellipse(320, 211, 275, 119, '#bdcf87') + repeat(600, () => { let a = r() * 6.28, b = Math.sqrt(r()); return group(320 + 264 * b * Math.cos(a), 211 + 110 * b * Math.sin(a), r() + .25, path('M0 0L-3 -6L1 -2L4 -7L3 0Z', r() > .5 ? '#99b571' : '#d6e39e')); }) + repeat(16 + Math.min(80, Math.floor(points / 90)), i => { let a = r() * 6.28, b = .66 + r() * .31; return group(320 + 252 * b * Math.cos(a), 211 + 110 * b * Math.sin(a), .6 + r(), i % 4 ? ellipse(0, 0, 3, 3, i % 2 ? '#fff2b3' : '#f9bbc4') : ellipse(0, 0, 8, 5, '#aba891') + ellipse(-1, -2, 7, 4, '#ded3b4')); }) + spots.map(([x, y], i) => ({ x, y, i })).sort((a, b) => a.y - b.y).map(({ x, y, i }) => { let p = points - i * 520; return p < 0 ? '' : group(x, y, .54 + (i % 3) * .11, tree(i, p >= 410 ? 4 : p >= 200 ? 3 : p >= 55 ? 2 : p >= 5 ? 1 : 0)); }).join('') + '</svg>'; }
+function heat(a) { return '<div class=heat>' + '<i></i>'.repeat(4) + join(a, (v, d) => '<i title="' + fmt(d) + ' · ' + v + '" style="background:' + (!v ? '#f4e8ea' : v < 10 ? '#efbccc' : v < 25 ? '#d28199' : v < 50 ? '#ad486b' : '#781e43') + '"></i>') + '</div>'; }
+function garden() { let a = scores(), n = sum(a); return '<div class="card two" style="background:#dceceb;align-items:center"><div><h1>Мой сад</h1><p>Задача +5 · Привычка +10 · Тренировка +15<br>Книга +30 · Цель +50</p><div class=metric>' + n + ' очков</div>Уровень ' + (1 + Math.floor(n / 500)) + bar(n % 500 / 5) + 'До следующего уровня · ' + (500 - n % 500) + '<p>Растений · ' + Math.min(25, Math.floor((n + 515) / 520)) + '<br>Цветущих деревьев · ' + Math.min(25, Math.floor((n + 110) / 520)) + '</p></div>' + grove(n) + '</div>' + card('<h2>Активность за год</h2>' + heat(a) + '<p class=muted>Чем темнее день, тем больше очков. За пропуски очки не снимаются.</p>'); }
+function stats() {
+    let ds = [week(day), range(), days][tab], a = t => within(t, ds), tasks = a('task'), done = tasks.filter(x => x.done).length, h = all('habit').map(x => ({ ...rate(x, ds), name: x.title })).filter(x=>x.total).sort((a, b) => b.p - a.p), s = scores(), books = t => a(t).filter(x => x.state == 2).length;
+    return grid(tabs('Неделя|Месяц|Год') + picker(tab + 1)) + (D.items.length ? '' : card(empty('task'))) + grid(card('<h2>Задачи · ' + done + ' из ' + tasks.length + '</h2>' + ring([{ n: done, color: palette[0], label: 'Выполнено' }, { n: tasks.length - done, color: '#f4e5e8', label: 'Осталось' }], pct(done, tasks.length) + '%')) + card('<h2>Регулярность привычек</h2>' + (join(h, x => E(x.name) + ' · ' + x.n + ' из ' + x.total + ' · ' + x.p + '%' + bar(x.p)) || empty('habit'))) + card('<h2>Настроение</h2>' + chart(ds, d => one('mood', d)?.mood + 1 || 0, String, true))) + grid(metric('Средний сон', meanSleep(a('sleep'))) + metric('Тренировки', a('work').length + ' · ' + hours(sum(a('work'), x => x.duration))) + metric('Доходы', rub(total(a('cash'), 1))) + metric('Расходы', rub(total(a('cash'), 0))) + metric('Достигнуто целей', all('goal').filter(x => x.done && ds.includes(x.finished)).length) + metric('Прочитано книг', books('book')) + metric('Фильмы и сериалы', books('film')) + metric('Сад · очки за период', sum(ds, d => s[d])), 'four') + grid(card('<h2>Накопления</h2>' + (join(all('saving'), x => { let a = all('move').filter(y => y.parent == x.id && y.d <= ds.at(-1)), n = x.initial + total(a, 0) - total(a, 1); return E(x.title) + ' · ' + rub(n) + ' из ' + rub(x.amount) + bar(pct(n, x.amount)); }) || empty('saving'))) + card('<h2>Расходы</h2>' + chart(ds, d => total(a('cash').filter(x => x.d == d), 0), rub))) + card('<h2>Активность</h2>' + heat(s.map((v, d) => ds.includes(d) ? v : 0)));
+}
+function home() {
+    let d = today(), w = week(d), a = within('task', [d]), n = a.filter(x => x.done).length, h = all('habit').filter(x => due(x, d)), done = h.filter(x => x.marks.includes(d)).length, m = one('mood', d), s = one('sleep', d), money = within('cash', mo(month(d))), g = all('goal'), hr = new Date().getHours(), up = days.slice(d).flatMap(i => all('event').filter(x => occurs(x, i)).map(x => [x, i])).slice(0, 4), head = (p, k = 0, title = titles[p]) => row('<h2>' + B(title, () => go(p, d, k), 'flat') + '</h2>' + B(icon(16), () => go(p, d, k), 'flat', 'Открыть раздел')), widget = (p, body, k, title, bg = '') => '<section class=card style="background:' + bg + '" onclick="if(!event.target.closest(\'button\'))go(' + p + ',' + d + ',' + (k || 0) + ')">' + head(p, k, title) + body + '</section>';
+    return '<section class=hero>' + landscape() + '<div class=caps>' + (real() < 0 ? 'Планирование · ' : real() > 364 ? 'Архив · ' : '') + date(d).toLocaleDateString('ru-RU', { weekday: 'long' }) + ' · ' + fmt(d) + '</div><h1>' + (hr < 5 || hr >= 23 ? 'Доброй ночи' : hr < 12 ? 'Доброе утро' : hr < 18 ? 'Добрый день' : 'Добрый вечер') + (D.name ? ', ' + E(D.name) : '') + '</h1><div>Задачи · ' + n + ' из ' + a.length + '　 Привычки · ' + done + ' из ' + h.length + '</div>' + quick(true) + '</section>' + grid(card(row('<h2>' + date(w[0]).getDate() + ' — ' + date(w.at(-1)).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' }) + '</h2>' + B('Календарь ' + icon(16), () => go(1, d, 2))) + grid(repeat(dow(w[0]), i => '<div style="opacity:.5;padding:9px 0">' + wd[i] + '<b>' + (28 + i) + '</b>·</div>') + join(w, i => B(wd[dow(i)] + '<b>' + date(i).getDate() + '</b>' + (agenda(i).length ? '●' : '·'), () => go(1, i, 0), i == d ? 'sel' : '')) + repeat(6 - dow(w.at(-1)), i => '<div style="opacity:.5;padding:9px 0">' + wd[5 + i] + '<b>' + (i + 1) + '</b>·</div>'), 'seven') + '<div class=line>На неделе · ' + within('task', w).length + ' задач</div>', 'week') + widget(2, list(a.slice(0, 4), 'task', () => '', false), 1, real() === d ? 'Задачи на сегодня' : 'Задачи на ' + fmt(d)), 'two') + grid(widget(1, join(up, ([x, i]) => '<div class=line>' + fmt(i) + ' ' + (x.full ? '' : E(x.time)) + ' ' + B(E(x.title), () => edit('event', x), 'flat') + '</div>') || empty('event'), 2, 'Ближайшие события') + widget(3, done + ' из ' + h.length + bar(pct(done, h.length)) + (join(h, x => B((x.marks.includes(d) ? '✓ ' : '○ ') + E(x.title), () => mark(x, d), 'flat')) || plus('habit', 'Привычка')), 0, 'Привычки', '#eff4e9') + widget(4, row(join(moods, (v, i) => B(face(i), () => edit('mood', m, d, { mood: i }), m?.mood == i ? 'on' : 'flat', v))) + '<p>' + (m ? moods[m.mood] : 'Как вы себя чувствуете?') + '</p>', 0, 'Настроение', '#f9e9ed')) + grid(widget(4, s ? hours(sleep(s)) : plus('sleep', 'Записать сон'), 1, 'Сон', '#eeeaf6') + widget(5, 'Доходы · ' + rub(total(money, 1)) + '<p>Расходы · ' + rub(total(money, 0)) + '</p>', 0, months[month(d)] + ' · Финансы') + widget(8, (g.length ? avg(g, progress) : 0) + '%' + bar(g.length ? avg(g, progress) : 0), 0, 'Цели', '#fcf0df') + widget(11, grove(sum(scores())), 0, 'Мой сад', '#dcecea'), 'four');
+}
+</script>
+<script>
+function simple(title, label, value, fn, type = 'text', body = '') { popup(title, body + '<form><label>' + label + '<input name=v type=' + type + ' value="' + E(value) + '" ' + (type == 'number' ? 'min=1 max=99999 required' : 'maxlength=65') + '></label><footer>' + B('Отмена', closeModal) + '<button class=primary>Сохранить</button></footer></form>'); M.querySelector('form').onsubmit = e => { e.preventDefault(); fn(e.target.elements.v.value.trim()); commit(); }; }
+const notice = 'Записи и фотографии синхронизируются через Supabase. В этом браузере остаётся локальная копия. Регулярно скачивайте резервные копии. Приватный режим, очистка данных, смена браузера, перенос или переименование HTML-файла могут лишить вас доступа к записям.';
+function profile() { simple(D.start ? 'Ваше имя' : 'Добро пожаловать в 2027', 'Как к вам обращаться?', D.name, v => { D.name = v; D.start = true; }, 'text', '<p>' + notice + '</p>'); }
+function categories(key) {
+    function change(c) { popup('Категория', '<form><label>Название<input required maxlength=70 name=v value="' + E(c?.name) + '"></label><label>Цвет<input name=c type=color value="' + (c?.color || palette[0]) + '"></label><div class=error></div><footer>' + B('Отмена', () => categories(key)) + '<button class=primary>Сохранить</button></footer></form>'); M.querySelector('form').onsubmit = e => { e.preventDefault(); let f = e.target.elements, name = f.v.value.trim(); if (!name || D[key].some(a => a !== c && a.name.toLowerCase() == name.toLowerCase()))
+        return M.querySelector('.error').textContent = 'Укажите уникальное название'; let v = { name, color: f.c.value }; undo = null; if (c)
+        Object.assign(c, v);
+    else
+        D[key].push({ ...v, id: uid() }); commit(); }; }
+    popup('Категории', join(D[key], c => '<div class="row line"><span style="color:' + c.color + '">●</span><div class=grow>' + E(c.name) + '</div>' + B('Изменить', () => change(c), 'flat') + (!D.items.some(x => x.cat == c.id) && D[key].length > 1 ? B('×', () => ask('Удалить категорию?', E(c.name), () => { undo = null; D[key] = D[key].filter(a => a != c); commit(); }), 'flat', 'Удалить') : '') + '</div>') + B('Добавить', () => change(), 'primary'));
+}
+const asData = b => new Promise((ok, no) => { let r = new FileReader; r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(b); });
+async function backup() { let state = structuredClone(D), files = [...photos], stamp = Date.now(); try {
+    let images = {};
+    for (let [id, b] of files)
+        images[id] = await asData(b);
+    state.last = stamp;
+    let u = URL.createObjectURL(new Blob([JSON.stringify({ planner: 2027, state, images })], { type: 'application/json' })), a = document.createElement('a');
+    a.download = 'Planner_2027_Backup_' + new Date(stamp - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10) + '.json';
+    a.href = u;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(u), 60000);
+    D.last = stamp;
+    save();
+    if (!M.open && page == 13)
+        render();
+    toast('Скачивание запрошено. Проверьте файл в загрузках.');
+}
+catch {
+    popup('Ошибка экспорта', 'Не удалось собрать копию. Освободите память и повторите попытку.');
+} }
+
+// Проверка переносимого формата перед заменой базы
+function valid(state, images) {
+    const id = v => typeof v == 'string' && /^\d{1,35}$/.test(v), col = v => typeof v == 'string' && /^#[a-f0-9]{6}$/i.test(v), str = v => typeof v == 'string', num = v => Number.isSafeInteger(v) && v >= 0, ok = v => { if (!v)
+        throw Error(); }, seen = new Set, unique = x => { ok(id(x.id) && !seen.has(x.id)); seen.add(x.id); };
+    ok(state.version === 1 && str(state.name) && Array.isArray(state.items) && num(state.target) && num(state.last) && images && typeof images == 'object' && !Array.isArray(images));
+    for (let k of ['money', 'task','goal','wish']) {
+        ok(Array.isArray(state[k]) && state[k].length);
+        for (let c of state[k]) {
+            unique(c);
+            ok(str(c.name) && col(c.color));
+        }
+    }
+    for (let x of [...state.items, ...(state.draft ? [state.draft] : [])]) {
+        if (x !== state.draft)
+            unique(x);
+        else
+            ok(x.t == 'entry' && id(x.id));
+        ok(str(x.t) && Object.hasOwn(schemas, x.t) && days.includes(x.d));
+        let options = choices(x.t);
+        for (let k of schemas[x.t].split('|')[1].split(' ')) {
+            let v = x[k];
+            if (k == 'd')
+                continue;
+            if (options[k])
+                ok(num(v) && v < options[k].length);
+            else if (k == 'photo')
+                ok(Array.isArray(v) && v.every(i => id(i) && Object.hasOwn(images, i)));
+            else if (k == 'cat')
+                ok(state[groupKey(x.t)].some(c => c.id === v));
+            else if (k == 'color')
+                ok(col(v));
+            else if (k == 'steps')
+                ok(Array.isArray(v) && v.every(a => str(a.title) && typeof a.done == 'boolean'));
+            else if (k == 'weekdays')
+                ok(Array.isArray(v) && v.every(d => num(d) && d < 7) && Array.isArray(x.marks) && x.marks.every(d => days.includes(d)) && new Set(x.marks).size == x.marks.length);
+            else if (['sleepMinutes','initial', 'duration', 'pages', 'year', 'amount', 'progress'].includes(k))
+                ok(num(v));
+            else if (['full', 'done'].includes(k))
+                ok(typeof v == 'boolean');
+            else
+                ok(str(v));
+        }
+        if (x.t == 'sleep')
+            ok(x.sleepMinutes>0 && x.sleepMinutes<=1440);
+        if ('amount' in x)
+            ok(num(x.amount) && x.amount > 0);
+        if (x.t == 'goal')
+            ok(x.progress <= 100);
+        if (x.t == 'move')
+            ok(state.items.some(a => a.t == 'saving' && a.id == x.parent));
+        if (x.finished != null)
+            ok(days.includes(x.finished));
+        if (x.time != null)
+            ok(str(x.time));
+        if (x.end != null)
+            ok(str(x.end));
+        if (x.photo)
+            ok(Array.isArray(x.photo) && x.photo.every(id));
+        if (x.color)
+            ok(col(x.color));
+        if (x.steps)
+            ok(Array.isArray(x.steps) && x.steps.every(a => a && str(a.title) && typeof a.done == 'boolean'));
+    }
+}
+// Отдельный снимок на диске. Разрешение и связь с папкой не экспортируются.
+const fileName='Planner_2027.json', access={mode:'readwrite'};
+let persistentFolder=true, folder=null, folderReady=false, folderBusy=false, folderTimer, folderMessage='', knownFile='', folderPending=false;
+function folderInfo(msg){
+    folderMessage=msg;
+    if($('#folderInfo'))$('#folderInfo').textContent=msg+(!persistentFolder&&folder?' · Выберите папку заново при следующем запуске.':'');
+    if($('#folderBadge'))$('#folderBadge').textContent=folder?(folderReady?'save · '+msg:'save · нужна проверка'):'';
+}
+function folderCard(){
+    return card('<h2>Автокопия в папке save</h2>'+(!window.showDirectoryPicker?'<p>Для прямой записи в папку откройте файл в Chrome. Здесь доступна ручная копия ниже.</p>':
+    '<p>Выберите папку save рядом с планером. Изменения и фотографии записываются в Planner_2027.json через 5 секунд после правки и проверяются каждую минуту, пока планер открыт. При запуске читается последняя доступная версия.</p><p id=folderInfo>'+E(folderMessage||'Папка не подключена')+'</p>'+row(B(folder?'Проверить доступ':'Подключить папку save',()=>connectFolder(false),'primary')+(folder?B('Записать сейчас',()=>flushFolder(true))+B('Отключить',disconnectFolder):''))));
+}
+async function disconnectFolder(){
+    if(folderBusy)return folderInfo('Дождитесь окончания записи.');
+    try{await storage.io('readwrite',a=>a.delete('folder'));folder=null;folderReady=false;clearTimeout(folderTimer);folderInfo('Папка отключена. Файл остался на диске.');render()}catch{folderInfo('Не удалось отключить папку.')}
+}
+async function initFolder(){
+    if(!db||!window.showDirectoryPicker)return;
+    try{folder=await storage.io('readonly',a=>a.get('folder'));if(folder)await connectFolder(true)}catch{folderInfo('Проверьте разрешение на папку.')}
+}
+async function diskFile(){
+    try{return await (await folder.getFileHandle(fileName)).getFile()}catch(e){if(e.name==='NotFoundError')return null;throw e}
+}
+function signature(file){return file?file.lastModified+':'+file.size:''}
+async function connectFolder(startup){
+    if(folderBusy)return;
+    if(!db)return folderInfo('Нет доступа к базе браузера. Скачайте копию вручную.');
+    folderBusy=true;folderReady=false;
+    try{
+        let dir=folder||await window.showDirectoryPicker({id:'planner2027',mode:'readwrite'});
+        if(dir.name!=='save')return folderInfo('Выберите папку с названием save.');
+        if(await dir.queryPermission(access)!=='granted'&&(startup||await dir.requestPermission(access)!=='granted'))return folderInfo('Нажмите «Проверить доступ» и разрешите чтение и запись.');
+        try{await storage.io('readwrite',a=>a.put(dir,'folder'));persistentFolder=true}catch{persistentFolder=false}folder=dir;
+        if(!startup)render();
+        await queue;
+        let file=await diskFile(),before=D;
+        knownFile=signature(file);
+        if(file){
+            let {state,map}=await decodeCopy(file);
+            if(before!==D||busy||dirty)throw Error();
+            if(!D.start&&!D.items.length&&!D.draft&&!D.last&&!D.snapshot){
+                D=state;photos=map;await save();
+            }else if(!state.copyId||state.copyId!==D.copyId||state.changed>D.changed||
+                     (state.changed===D.changed&&state.snapshot!==D.snapshot)){
+                folderInfo('Версии различаются. Запись приостановлена. Импортируйте файл вручную или переместите его из save и проверьте доступ.');
+                return;
+            }else if(state.snapshot===D.snapshot){
+                D=state;photos=map;
+            }else folderPending=true;
+        }else folderPending=true;
+        folderReady=true;folderInfo('подключено');
+        if(folderPending)scheduleFolder();
+    }catch(e){folderInfo(e.name==='AbortError'?'Выбор отменён':'Проверьте доступ и целостность файла. Автокопия приостановлена.')}
+    finally{folderBusy=false;if(!startup&&!M.open)render()}
+}
+function scheduleFolder(){
+    if(!folderReady)return;
+    folderPending=true;clearTimeout(folderTimer);folderInfo('ожидает записи');
+    folderTimer=setTimeout(flushFolder,5000);
+}
+async function flushFolder(force=false){
+    if(folderBusy||!folderReady||(!force&&!folderPending))return;
+    folderBusy=true;
+    try{
+        await queue;
+        if(dirty||busy)throw Error();
+        if(!D.copyId){D.copyId=uid();await save();if(dirty)throw Error()}
+        let state=structuredClone(D),images={},files=[...photos];
+        for(let [id,b] of files)images[id]=await asData(b);
+        if(signature(await diskFile())!==knownFile)throw Error();
+        let handle=await folder.getFileHandle(fileName,{create:true}),out=await handle.createWritable();
+        try{await out.write(JSON.stringify({planner:2027,state,images}));await out.close()}catch(e){await out.abort().catch(()=>{});throw e}
+        knownFile=signature(await handle.getFile());
+        folderPending=state.snapshot!==D.snapshot;
+        folderInfo(folderPending?'ожидает записи':'записано '+new Date().toLocaleTimeString('ru-RU'));
+    }catch{folderReady=false;folderInfo('Не удалось записать файл. Проверьте доступ и изменения на диске.')}
+    finally{folderBusy=false}
+}
+setInterval(()=>flushFolder(),60000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)flushFolder()});
+
+async function decodeCopy(file){
+        let { planner, state, images } = JSON.parse(await file.text());
+        if (planner !== 2027)
+            throw Error();
+        valid(migrate(state), images);
+        let map = new Map;
+        for (let [k, u] of Object.entries(images)) {
+            if (!/^\d+$/.test(k) || typeof u != 'string' || !u.startsWith('data:image/jpeg;base64,'))
+                throw Error();
+            let b = new Blob([Uint8Array.from(atob(u.split(',')[1]), c => c.charCodeAt(0))], { type: 'image/jpeg' }), img = new Image;
+            img.src = u;
+            await img.decode();
+            map.set(k, b);
+        }
+        return {state,map};
+}
+async function restore(file){
+    if(!file)return;
+    try{
+        let {state,map}=await decodeCopy(file);
+        ask('Восстановить копию?', 'Записей · ' + state.items.length + '<br>Фотографий · ' + map.size + '<br>Имя · ' + E(state.name) + '<br>Дата · ' + new Date(state.last).toLocaleString('ru-RU') + '<p>Текущие данные будут заменены.</p>' + B('Скачать текущие данные', backup), () => replaceData(state, map), 'Заменить данные');
+    }
+    catch {
+        popup('Копия не распознана', '<p>Файл повреждён или имеет другую версию. Текущие записи не изменены.</p>' + B('Закрыть', closeModal));
+    }
+}
+function replaceData(state, map) { for (let u of urls.values())
+    URL.revokeObjectURL(u); urls.clear(); photos = map; D = migrate(state); undo = null; day = today(); page = tab = 0; filter = query = ''; commit(); if (!D.start)
+    profile(); }
+function settings() { return grid(card('<h2>Профиль</h2>' + B(E(D.name || 'Указать имя'), profile) + '<h3>Категории</h3>' + row(B('Задачи', () => categories('task'))+B('Цели',()=>categories('goal'))+B('Желания',()=>categories('wish')) + B('Финансы', () => categories('money')))) + card('<h2>Локальное хранилище</h2>' + (db ? 'IndexedDB' : 'Только в памяти') + ' · ' + D.items.length + ' записей · ' + photos.size + ' фото<p>Данные · ' + ((new Blob([JSON.stringify(D)]).size + sum([...photos.values()], x => x.size)) / 1048576).toFixed(2) + ' МБ</p>' + space + '<p>Планер 1.1 · база 1</p>')) + card('<h2>Резервное копирование</h2><p>' + notice + '</p><p>Последний запрос на экспорт · ' + (D.last ? new Date(D.last).toLocaleString('ru-RU') : 'ещё не было') + '</p>' + row(B('Скачать резервную копию', backup, 'primary') + B('Восстановить из файла', () => $('#file').click()) + '<input hidden id=file type=file accept=".json" onchange="restore(this.files[0]);this.value=\'\'">')) + card('<h2>Как пользоваться</h2><p>Выберите раздел слева. Значок панели вверху показывает подписи. Нажмите на название записи для правки, на круг для выполнения. В календаре выберите дату для подробностей. В дневнике выделите текст и примените оформление. Для переноса данных скачайте JSON и откройте его через восстановление.</p>' + B('Сбросить все данные', () => ask('Сбросить планер?', 'Будут удалены записи и фотографии. ' + B('Сначала скачать копию', backup), () => ask('Подтвердите удаление', 'Это действие нельзя отменить.', () => replaceData(fresh(), new Map), 'Удалить всё')), 'flat')); }
+let lastDay = real();
+setInterval(() => { if (!M.open && page == 0 && real() != lastDay) {
+    lastDay = real();
+    go(0, today());
+} }, 30000);
+window.addEventListener('resize', () => { if (page == 10 && !M.open && !$('#search')?.matches(':focus'))
+    render(); });
+const originDB='https://ksisgbbcednsnrksuqbp.supabase.co',pub='sb_publishable_1cFIvEI-pF_Cul6NUPGaoQ_AXdofY8B',sessionKey='planner27.auth';
+let session,keeper,active=false,running=false,blocked=false,cloudLabel='Подключение…',timer,cloudVersion=null,pendingCloud=false;
+function tell(s){cloudLabel=s;let el=$('#cloud');if(el)el.textContent=s}
+function remember(s){
+    session={access_token:s.access_token,refresh_token:s.refresh_token,expires_at:s.expires_at,user:s.user.id};
+    keeper.setItem(sessionKey,JSON.stringify(session));
+}
+async function token(type,credentials){
+    let r=await fetch(originDB+'/auth/v1/token?grant_type='+type,{method:'POST',headers:{apikey:pub,'Content-Type':'application/json'},body:JSON.stringify(credentials)});
+    if(!r.ok)throw Error(r.status===400?'login':'network');
+    remember(await r.json())
+}
+async function api(path,options={}){
+    const r=await fetch(originDB+path,{...options,headers:{apikey:pub,Authorization:'Bearer '+session.access_token,...options.headers}});
+    if(r.status===401)throw Error('login');
+    if(!r.ok)throw Error('HTTP '+r.status);
+    return r;
+}
+function logout(){
+    if(running||busy)return toast('Дождитесь завершения сохранения');
+    active=false;
+    api('/auth/v1/logout?scope=local',{method:'POST'}).catch(()=>{});
+    localStorage.removeItem(sessionKey);sessionStorage.removeItem(sessionKey);location.reload()
+}
+function cloudChanged(){
+    pendingCloud=true;tell('Ожидает отправки');clearTimeout(timer);timer=setTimeout(syncCloud,900)
+}
+function stamp(s){s._sync={version:cloudVersion,pending:pendingCloud};return s}
+async function persistCloud(){
+    let state=stamp(structuredClone(D)),map=new Map(photos);
+    queue=queue.then(()=>storage.write(state,map)).catch(()=>{dirty=true;showStatus()});await queue
+}
+function conflict(){
+    blocked=true;tell('Выберите версию');
+    if(M.open)return;
+    popup('Две версии планера','<p>На другом устройстве тоже есть изменения. Скачайте копию перед выбором. Выбранная версия заменит вторую целиком.</p>'+B('Скачать эту версию',backup)+row(B('Загрузить из облака',async()=>{M.close();pendingCloud=false;blocked=false;cloudVersion=null;await syncCloud()})+B('Оставить эту',()=>ask('Заменить облачную версию?','Это заменит записи на других устройствах.',()=>{blocked=false;syncCloud(true)}))))
+}
+async function syncCloud(force=false){
+    if(!active||running||busy||dirty)return;
+    if(blocked)return conflict();
+    running=true;
+    try{
+        if(session.expires_at*1000<Date.now()+90000)await token('refresh_token',{refresh_token:session.refresh_token});
+        const table='/rest/v1/planner', object='/storage/v1/object/plan'+'ner/'+session.user+'/';
+        let [head]=await (await api(table+'?select=version')).json();
+        let version=head?.version||null;
+        if(pendingCloud&&cloudVersion!==version&&!force)return conflict();
+        if(!pendingCloud&&version&&version!==cloudVersion){
+            if(M.open||document.activeElement?.matches('input,textarea,select'))return tell('Доступны изменения');
+            let [row]=await (await api(table+'?select=version,payload')).json();
+            let {state,ids}=row.payload,map=new Map;
+            valid(migrate(state),Object.fromEntries(ids.map(k=>[k,true])));
+            for(let k of ids){
+                if(!/^\d+$/.test(k))throw Error();
+                map.set(k,photos.get(k)||await (await api(object+k+'.jpg')).blob())
+            }
+            if(pendingCloud||busy||M.open||document.activeElement?.matches('input,textarea,select'))return;
+            for(let u of urls.values())URL.revokeObjectURL(u);
+            urls.clear();undo=null;D=state;photos=map;ids.forEach(k=>sent.add(k));cloudVersion=row.version;
+            await persistCloud();render()
+        }else if(pendingCloud){
+            let state=structuredClone(D),files=[...photos],next=crypto.randomUUID();
+            delete state._sync;delete state.rev;
+            let ids=files.map(([k])=>k);
+            for(let [k,b] of files){
+                if(sent.has(k))continue;
+                let r=await fetch(originDB+object+k+'.jpg',{method:'POST',headers:{apikey:pub,Authorization:'Bearer '+session.access_token,'Content-Type':'image/jpeg'},body:b});
+                if(!r.ok){let res=await r.json();if(!['Duplicate','KeyAlreadyExists','ResourceAlreadyExists'].includes(res.error)&&String(res.statusCode)!=='409')throw Error('photo')}
+                sent.add(k)
+            }
+            let result=await api(table+(version?'?version=eq.'+version:''),{method:version?'PATCH':'POST',headers:{'Content-Type':'application/json',Prefer:'return=representation'},body:JSON.stringify({version:next,payload:{state,ids}})});
+            if(!(await result.json()).length)return conflict();
+            cloudVersion=next;pendingCloud=D.snapshot!==state.snapshot;
+            await persistCloud()
+        }
+        tell(pendingCloud?'Ожидает отправки':'Синхронизировано')
+    }catch(e){
+        if(e.message==='login'){tell('Войдите заново');blocked=false;active=false}
+        else tell(navigator.onLine?'Повтор через 15 с':'Без сети')
+    }finally{running=false}
+}
+const sent=new Set;
+async function enter(){
+    $('#signin').remove();document.body.classList.remove('locked');
+    try{await storage.open()}catch{db=null;dirty=true}
+    migrate(D);
+    cloudVersion=D._sync?.version||null;pendingCloud=!!D._sync?.pending;
+    if(!pendingCloud&&cloudVersion)for(let id of photos.keys())sent.add(id);
+    active=true;render();await syncCloud();
+    if(!D.start&&!M.open&&cloudLabel==='Синхронизировано')profile();
+    setInterval(()=>{if(!document.hidden&&!blocked)syncCloud()},15000);
+    window.addEventListener('online',()=>syncCloud());
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!blocked)syncCloud()})
+}
+async function start(){
+    if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+    let f=$('#signin');
+    f.onsubmit=async e=>{
+        e.preventDefault();f.querySelector('button').disabled=true;
+        let login=f.elements.login.value.trim().toLowerCase();
+        if(login==='милана')login='milana';
+        keeper=f.elements.keep.checked?localStorage:sessionStorage;
+        try{
+            await token('password',{email:login+'@planner.example.com',password:f.elements.pass.value});
+            f.reset();await enter()
+        }catch(e){$('#authError').textContent=e.message==='login'?'Проверьте имя и пароль.':'Не удалось подключиться. Проверьте интернет.';f.querySelector('button').disabled=false}
+    };
+    keeper=sessionStorage.getItem(sessionKey)?sessionStorage:localStorage;
+    session=JSON.parse(keeper.getItem(sessionKey)||'null');
+    if(session){
+        try{
+            if(session.expires_at*1000<Date.now()+90000&&navigator.onLine)await token('refresh_token',{refresh_token:session.refresh_token});
+            await enter()
+        }catch(e){if(e.message==='login')keeper.removeItem(sessionKey);else $('#authError').textContent='Проверьте подключение.'}
+    }
+}
+start()
+
+</script></html>
