@@ -1,4 +1,10 @@
-<!doctype html><html lang=ru><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://ksisgbbcednsnrksuqbp.supabase.co; worker-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob: data:; form-action 'none'; base-uri 'none'"><title>2027 · Мой планер</title>
+<!doctype html><html lang=ru><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://ksisgbbcednsnrksuqbp.supabase.co; worker-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; manifest-src 'self'; img-src 'self' blob: data:; form-action 'none'; base-uri 'none'"><link rel="apple-touch-icon" sizes="180x180" href="./planner-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./planner-192.png">
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Планер 2027">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#802342">
+<title>2027 · Мой планер</title>
 <style>
 *{box-sizing:border-box}
 body{--b:#802342;--p:#f6e1e6;--l:#efdee1;--w:74px;margin:0;background:#fcf6f5;color:#412d35;font:14px/1.48 -apple-system,BlinkMacSystemFont,Arial,sans-serif;accent-color:var(--b);overflow-wrap:anywhere}
@@ -225,7 +231,7 @@ function go(p, d = day, k = 0) { if (innerWidth <= 740)
     compact = true; page = p; day = d; tab = k; filter = query = ''; render(); window.scrollTo(0, 0); }
 function choose(d) { day = clamp(d); render(); }
 function picker(mode = 2) { let a = week(day), m = month(day), move = i => choose(mode == 2 ? mo(m + i)[0] ?? (i > 0 ? 364 : 0) : day + i * (mode ? 7 : 1)); return row((mode == 3 ? '' : B(icon(17), () => move(-1), '', 'Назад') + (mode == 2 ? '<select aria-label="Месяц" onchange="choose(mo(+this.value)[0])">' + opts(months, m) + '</select>' : mode == 1 ? fmt(a[0]) + ' — ' + fmt(a.at(-1)) : dateInput(day, 'onchange="if(this.value)choose(days.find(d=>iso(d)==this.value))"')) + B(icon(16), () => move(1), '', 'Вперёд')) + B(real() < 0 ? 'Начало года' : real() > 364 ? 'Конец года' : 'Сегодня', () => choose(today()), 'flat')); }
-function render() { actions = []; document.body.classList.toggle('open', !compact); $('aside').innerHTML = '<div class=logo>2027</div>' + join(titles, (t, i) => B(icon(i) + '<span>' + t + '</span>', () => go(i, i === 0 ? today() : day, i === 1 ? 2 : 0), i == page ? 'on' : '', t)); $('header').innerHTML = B(icon(14), () => { compact = !compact; render(); }, 'flat', 'Панель разделов') + '<strong class=grow>' + (page ? titles[page] : 'Мой планер') + '</strong>'+B(E(cloudLabel),()=>syncCloud(),'flat','Синхронизировать','id=cloud')+B('Выйти',logout,'flat')+'<small id=folderBadge></small><small id=status></small>' + (Date.now() - D.last > 604800000 ? B('Создать копию', backup, 'flat') : '') + B(icon(13), () => go(13), 'flat', 'Настройки'); V.innerHTML = [home, calendar, tasks, habits, health, finance, savings, wishes, goals, journal, library, garden, stats, settings][page](); if (undo)
+function render() { saveView();actions = []; document.body.classList.toggle('open', !compact); $('aside').innerHTML = '<div class=logo>2027</div>' + join(titles, (t, i) => B(icon(i) + '<span>' + t + '</span>', () => go(i, i === 0 ? today() : day, i === 1 ? 2 : 0), i == page ? 'on' : '', t)); $('header').innerHTML = B(icon(14), () => { compact = !compact; render(); }, 'flat', 'Панель разделов') + '<strong class=grow>' + (page ? titles[page] : 'Мой планер') + '</strong>'+B(E(cloudLabel),()=>syncCloud(),'flat','Синхронизировать','id=cloud')+B('Выйти',logout,'flat')+'<small id=folderBadge></small><small id=status></small>' + (Date.now() - D.last > 604800000 ? B('Создать копию', backup, 'flat') : '') + B(icon(13), () => go(13), 'flat', 'Настройки'); V.innerHTML = [home, calendar, tasks, habits, health, finance, savings, wishes, goals, journal, library, garden, stats, settings][page](); if (undo)
     V.insertAdjacentHTML("afterbegin", B("Отменить удаление", () => { [D.items, photos] = undo; undo = null; commit(); })); showStatus();folderInfo(folderMessage); }
 </script>
 <script>
@@ -450,12 +456,24 @@ const minutes = s => +s.slice(0, 2) * 60 + +s.slice(3), sleep = x => x.sleepMinu
 
 // Графики
 function chart(ds, f, format = String, line = false, labels = fmt, color = '#b95677') { let a = ds.map(f), max = Math.max(...a, 1), w = 600 / a.length, pt = (v, i) => (i + .5) * w + ',' + (140 - 125 * v / max); if (!a.some(Boolean))
-    return '<div class=empty>Добавьте первую запись для графика</div>'; return '<svg class=chart viewBox="0 0 600 164"><path stroke="#eadde0" d="M0 15H600M0 78H600M0 140H600"/>' + (line ? '<polyline stroke="' + color + '" stroke-width="2" fill="none" points="' + a.map((v, i) => v ? pt(v, i) : '').join(' ') + '"/>' : '') + join(a, (v, i) => '<g fill="' + color + '"><title>' + labels(ds[i]) + ' · ' + format(v) + '</title>' + (line ? v ? '<circle cx="' + (i + .5) * w + '" cy="' + (140 - 125 * v / max) + '" r="4"/>' : '' : '<rect rx="3" x="' + (i + .1) * w + '" y="' + (140 - 125 * v / max) + '" width="' + w * .8 + '" height="' + 125 * v / max + '"/>') + (i % Math.ceil(ds.length / 12) == 0 ? '<text font-size="12" y="159" text-anchor="middle" x="' + (i + .5) * w + '">' + labels(ds[i]).slice(0, 3).replace(/\.$/, '') + '</text>' : '') + '</g>') + '</svg><small>Максимум · ' + format(max) + '</small>'; }
+    return '<div class=empty>Добавьте первую запись для графика</div>'; return '<svg class=chart viewBox="0 0 600 164"><path stroke="#eadde0" d="M0 15H600M0 78H600M0 140H600"/>' + (line ? '<polyline stroke="' + color + '" stroke-width="2" fill="none" points="' + a.map((v, i) => v ? pt(v, i) : '').join(' ') + '"/>' : '') + join(a, (v, i) => '<g fill="' + color + '"><link rel="apple-touch-icon" sizes="180x180" href="./planner-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./planner-192.png">
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Планер 2027">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#802342">
+<title>' + labels(ds[i]) + ' · ' + format(v) + '</title>' + (line ? v ? '<circle cx="' + (i + .5) * w + '" cy="' + (140 - 125 * v / max) + '" r="4"/>' : '' : '<rect rx="3" x="' + (i + .1) * w + '" y="' + (140 - 125 * v / max) + '" width="' + w * .8 + '" height="' + 125 * v / max + '"/>') + (i % Math.ceil(ds.length / 12) == 0 ? '<text font-size="12" y="159" text-anchor="middle" x="' + (i + .5) * w + '">' + labels(ds[i]).slice(0, 3).replace(/\.$/, '') + '</text>' : '') + '</g>') + '</svg><small>Максимум · ' + format(max) + '</small>'; }
 function health() {
     let t = ['mood', 'sleep', 'work'][tab], a = within(t).sort((a, b) => b.d - a.d), pick = d => { day = d; render(); edit(t, one(t, d), d); }, plot = ds => chart(ds, d => { let x = one(t, d); return x ? tab ? sleep(x) : x.mood + 1 : 0; }, tab ? hours : String, !tab);
     return tabs('Настроение|Сон|Тренировки') + grid(picker() + row(dateInput(day, 'onchange="if(this.value)choose(days.find(d=>iso(d)==this.value))"') + B('+ Запись', () => tab == 2 ? edit(t) : pick(day), 'primary'))) + (tab == 0 ? grid(card(mini(month(day), pick, d => one(t, d) ? '<br>' + face(one(t, d).mood, 25) : '')) + card('<h2>Настроение за месяц</h2>' + plot(range()) + join(moods, (m, i) => '<p>' + face(i, 24) + ' ' + m + ' · ' + a.filter(x => x.mood == i).length + '</p>'))) : tab == 1 ? grid(card('<h2>Неделя · ' + meanSleep(within(t, week(day))) + '</h2>' + plot(week(day))) + card('<h2>Месяц · ' + meanSleep(a) + '</h2>' + plot(range()))) : grid(metric('Тренировки за месяц', a.length) + metric('Время активности', hours(sum(a, x => x.duration))))) + card('<h2>История за месяц</h2>' + list(a, t, x => (tab == 0 ? face(x.mood, 25) + ' ' + moods[x.mood] : tab == 1 ? hours(sleep(x)) + ' · ' + (x.quality + 1) + '/5' : E(x.kind) + ' · ' + hours(x.duration)) + ' ' + E(x.note)));
 }
-function ring(values, center) { let offset = 0, n = sum(values, v => v.n); return '<div class=ring><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="47" stroke="#f4e9ea" fill="none" stroke-width="15"/>' + join(values, v => { let p = n ? 100 * v.n / n : 0, pos = offset; offset += p; return p ? '<circle transform="rotate(-90 60 60)" cx="60" cy="60" r="47" pathLength="100" fill="none" stroke="' + v.color + '" stroke-width="15" stroke-dasharray="' + p + ' 100" stroke-dashoffset="-' + pos + '"><title>' + E(v.label) + ' · ' + pct(v.n, n) + '%</title></circle>' : ''; }) + '</svg><b>' + center + '</b></div>'; }
+function ring(values, center) { let offset = 0, n = sum(values, v => v.n); return '<div class=ring><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="47" stroke="#f4e9ea" fill="none" stroke-width="15"/>' + join(values, v => { let p = n ? 100 * v.n / n : 0, pos = offset; offset += p; return p ? '<circle transform="rotate(-90 60 60)" cx="60" cy="60" r="47" pathLength="100" fill="none" stroke="' + v.color + '" stroke-width="15" stroke-dasharray="' + p + ' 100" stroke-dashoffset="-' + pos + '"><link rel="apple-touch-icon" sizes="180x180" href="./planner-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./planner-192.png">
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Планер 2027">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#802342">
+<title>' + E(v.label) + ' · ' + pct(v.n, n) + '%</title></circle>' : ''; }) + '</svg><b>' + center + '</b></div>'; }
 function finance() {
     let a = within('cash'), inc = total(a, 1), out = total(a, 0), year = all('cash'), groups = D.money.map(c => ({ ...c, n: total(a.filter(x => x.cat == c.id), 0) })).filter(c => c.n).sort((a, b) => b.n - a.n), chooseCat = id => { filter = id; render(); $('#history').scrollIntoView(); }, monthChart = i => chart(seq(12, i => i), m => total(within('cash', mo(m)), i), rub, false, m => months[m], i ? '#759b82' : '#b95677');
     return grid(picker() + row(plus('cash', 'Добавить операцию') + B('Категории', () => categories('money')))) + grid(metric('Доходы', rub(inc)) + metric('Расходы', rub(out)) + metric('Остаток', rub(inc - out))) + card('<h2>Расходы по категориям</h2>' + grid(ring(groups.map(c => ({ ...c, label: c.name + ' · ' + rub(c.n) })), rub(out)) + '<div>' + (join(groups, c => B('<span style="color:' + c.color + '">●</span> <span class=grow style="text-align:left">' + E(c.name) + '</span>' + rub(c.n) + ' <small>' + pct(c.n, out) + '%</small>', () => chooseCat(c.id), 'row flat', '', 'style="width:100%"')) || empty('cash')) + '</div>', 'two')) + grid(card('<h2>Расходы по дням</h2>' + chart(range(), d => total(a.filter(x => x.d == d), 0), rub)) + card('<h2>Баланс месяца</h2>Доходы · ' + rub(inc) + bar(pct(inc, Math.max(inc, out))) + 'Расходы · ' + rub(out) + bar(pct(out, Math.max(inc, out))))) + card('<div id=history class=row><h2>История операций</h2><select onchange="filter=this.value;render()"><option value="">Все категории</option>' + opts(D.money, filter) + '</select></div>' + (join(a.filter(x => !filter || x.cat == filter).sort((a, b) => b.d - a.d), x => '<div class="row line"><small>' + fmt(x.d) + '</small><div class=grow>' + E(cat(x)?.name) + ' · ' + E(x.note) + '</div>' + B((x.flow ? '+ ' : '− ') + rub(x.amount), () => edit('cash', x), 'flat', 'Изменить') + '</div>') || empty('cash'))) + grid(card('<h2>Доходы за год · ' + rub(total(year, 1)) + '</h2>' + monthChart(1)) + card('<h2>Расходы за год · ' + rub(total(year, 0)) + '</h2>' + monthChart(0)));
@@ -740,7 +758,7 @@ async function api(path,options={}){
 }
 function logout(){
     if(running||busy)return toast('Дождитесь завершения сохранения');
-    active=false;
+    active=false;sessionStorage.removeItem(viewKey());
     api('/auth/v1/logout?scope=local',{method:'POST'}).catch(()=>{});
     localStorage.removeItem(sessionKey);sessionStorage.removeItem(sessionKey);location.reload()
 }
@@ -802,13 +820,27 @@ async function syncCloud(force=false){
     }finally{running=false}
 }
 const sent=new Set;
+function viewKey(){return 'planner27.view.'+session.user}
+function saveView(){
+    if(active)sessionStorage.setItem(viewKey(),JSON.stringify({page,day,tab,wasToday:day===today(),sort,filter}));
+}
+function restoreView(){
+    try{
+        const v=JSON.parse(sessionStorage.getItem(viewKey()));
+        const counts=[1,4,6,1,3,1,1,3,2,1,2,1,3,1];
+        if(!v||!Number.isInteger(v.page)||!counts[v.page]||!Number.isInteger(v.tab)||v.tab<0||v.tab>=counts[v.page]||!days.includes(v.day))return;
+        page=v.page;tab=v.tab;day=v.wasToday||!page?today():v.day;
+        if([0,1,2].includes(v.sort))sort=v.sort;
+        if(typeof v.filter==='string'&&/^\d{0,35}$/.test(v.filter))filter=v.filter;
+    }catch{}
+}
 async function enter(){
     $('#signin').remove();document.body.classList.remove('locked');
     try{await storage.open()}catch{db=null;dirty=true}
     migrate(D);
     cloudVersion=D._sync?.version||null;pendingCloud=!!D._sync?.pending;
     if(!pendingCloud&&cloudVersion)for(let id of photos.keys())sent.add(id);
-    active=true;render();await syncCloud();
+    restoreView();active=true;render();await syncCloud();
     if(!D.start&&!M.open&&cloudLabel==='Синхронизировано')profile();
     setInterval(()=>{if(!document.hidden&&!blocked)syncCloud()},15000);
     window.addEventListener('online',()=>syncCloud());
